@@ -337,8 +337,8 @@ const TICKS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 /* ---------- Шаблонлар: ҳаммаси бепул. cover — муқова расми, w — асосий сўз ранги, n — исм ранги ---------- */
 const TEMPLATES = [
-  {id:"saroy",  kind:"greeting", cover:"assets/covers/saroy.webp",  w:"#C9407A", n:"#6D28D9", names:"Мадина", demo:true},  // сказочный замок
-  {id:"gul",    kind:"greeting", cover:"assets/covers/gul.webp", w:"#A8771C", n:"#3E7A4E", names:"Азиза"},   // гуллар: жасмин
+  {id:"saroy",  kind:"greeting", cover:"assets/covers/saroy.webp",  w:"#C9407A", n:"#6D28D9", names:"Мадина", demo:{ru:"madina", kk:"madina-kk", "uz-Cyrl":"madina-uz"}},  // сказочный замок
+  {id:"gul",    kind:"greeting", cover:"assets/covers/gul.webp", w:"#A8771C", n:"#3E7A4E", names:"Азиза", demo:{ru:"aziza", kk:"aziza-kk", "uz-Cyrl":"aziza-uz"}},   // гуллар: жасмин
   {id:"sham",   kind:"invite",   cover:"assets/covers/sham.webp",   w:"#B4410F", n:"#7C3AED", names:"Камола", date:"2026-12-20T19:00:00+05:00"} // свечи
 ];
 
@@ -503,7 +503,7 @@ function fillSheet(t){
   $("#sheetDesc").textContent = d.desc[t.id];
   $("#sheetFree").textContent = d.free;
   $("#sheetDemo").hidden = !t.demo;   // жонли намунаси тайёр шаблонлар
-  $("#sheetDemo").href = "card.html?s=" + ({ru:"madina", kk:"madina-kk", "uz-Cyrl":"madina-uz"}[lang]);
+  if (t.demo) $("#sheetDemo").href = "card.html?s=" + t.demo[lang];
   tickCountdowns();
 }
 
