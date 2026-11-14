@@ -20,13 +20,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Shirin: табрик саҳифаси. Битта саҳифа, кўриниши шаблон мавзусидан (THEMES) олинади. Мавзулар: Saroy (қаср, булутлар), Gul (жасмин, шохлар ва япроқлар). */
+/* Shirin: табрик саҳифаси. Битта саҳифа, кўриниши шаблон мавзусидан (THEMES) олинади. Мавзулар: Saroy (қаср), Gul (жасмин) — табриклар; Sham (шамлар) — туғилган кунга таклифнома. */
 :root{
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   /* мавзу ранглари: JS алмаштиради */
   --ink:#3B2A4A; --muted:#6F5E80; --accent:#C9407A; --name:#6D28D9; --btn:#6D28D9; --mark:#E8458B; --card:rgba(255,255,255,.9); --line:#EBDDF5;
-  --sky:none; --sky-color:#F3E3F7;
+  --sky:none; --sky-color:#F3E3F7; --soft:#F5EEFB;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -62,6 +62,8 @@ button{font:inherit;color:inherit}
 @keyframes swing{from{transform:rotate(-2.2deg)}to{transform:rotate(2.6deg)}}
 /* Gul: учиб тушаётган япроқлар, гулчалар ва барглар */
 .fall{position:absolute;top:-60px;left:var(--x);width:var(--s);height:auto;animation:leaf var(--d) linear var(--delay) infinite;will-change:transform}
+/* Sham: CSS гул барглари (расмлар келгунча) */
+.petal{position:absolute;top:-40px;left:var(--x);width:var(--s);height:calc(var(--s) * 1.3);border-radius:70% 70% 70% 8%;background:linear-gradient(140deg,#FFF6EF,var(--c));opacity:.85;animation:leaf var(--d) linear var(--delay) infinite;will-change:transform}
 @keyframes leaf{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(var(--dx),28vh,0) rotate(80deg)}50%{transform:translate3d(calc(var(--dx) * -.6),56vh,0) rotate(170deg)}75%{transform:translate3d(var(--dx),84vh,0) rotate(260deg)}100%{transform:translate3d(0,114vh,0) rotate(350deg)}}
 
 /* ---------- Конверт ---------- */
@@ -88,8 +90,10 @@ main{position:relative;z-index:2;overflow-x:clip;max-width:520px;margin:0 auto;p
 /* Gul: пастки гулчамбар экран энидан чиқиб туради */
 .hero .main.garland{width:100%;transform-origin:50% 100%;animation:breathe 7s ease-in-out infinite alternate}
 /* Gul: матн шохлар остидан бошланади, гулчамбар исм остида — биринчи экранда бўш жой қолмайди */
-body.t-gul .hero{min-height:auto;padding-top:min(58vw,230px);padding-bottom:12px}
-body.t-gul .hero .art{margin-top:18px;padding-top:0}
+/* Ихчам биринчи экран (Gul, Sham): расм исм остида, бўш жой қолмайди */
+body.compact .hero{min-height:auto;padding-bottom:12px}
+body.compact .hero .art{margin-top:18px;padding-top:0}
+body.t-gul .hero{padding-top:min(58vw,230px)}
 body.t-gul .cover{padding-top:max(24px,min(30vw,18vh))}
 @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.025) translateY(-3px)}}
 .hero .front{position:absolute;left:-14%;right:-14%;bottom:-6%;width:128%;max-width:none;animation:sway 9s ease-in-out infinite alternate}
@@ -187,6 +191,33 @@ body.go .hero .rv{opacity:1;transform:none;transition:opacity 1s ease,transform 
 @keyframes bobb{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(calc(var(--r) * -1))}}
 .confetti{position:fixed;inset:0;z-index:26;pointer-events:none}
 
+/* ---------- Таклифнома ---------- */
+.inv-head{margin:0 0 10px;font:italic 700 clamp(30px,8.5vw,40px)/1.15 var(--serif);color:var(--name);text-wrap:balance}
+.inv-text{margin:0;font:600 clamp(20px,5.4vw,23px)/1.5 var(--serif);text-wrap:pretty}
+.label{margin:0 0 14px;font:600 13px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd div{display:flex;flex-direction:column;gap:6px;padding:14px 0 10px;border-radius:16px;background:var(--soft)}
+.cd b{font:700 34px/1 var(--serif);color:var(--name);font-variant-numeric:tabular-nums lining-nums}
+.cd span{font:500 13px/1 var(--sans);color:var(--muted)}
+.venue{margin:0;font:700 clamp(26px,7vw,32px)/1.15 var(--serif);color:var(--name);text-wrap:balance}
+.addr{margin:6px auto 20px;max-width:30ch;color:var(--muted);text-wrap:balance}
+/* Дугоналар билан суратлар: полароидлар ёнма-ён, айлантириб кўрилади, экранга келганда «тушади» */
+.photos{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 24px 56px;margin:0 -20px;scrollbar-width:none}
+.photos::-webkit-scrollbar{display:none}
+.polaroid{flex:none;width:min(62vw,240px);scroll-snap-align:center;margin:0;padding:10px 10px 0;border:0;border-radius:6px;background:#fff;color:inherit;font:inherit;cursor:zoom-in;
+  box-shadow:0 18px 34px -20px rgba(60,30,20,.5);opacity:0;transform:rotate(var(--r)) translateY(-40px) scale(1.06);transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .6s ease;transition-delay:calc(var(--k) * .16s)}
+.block.in .polaroid{opacity:1;transform:rotate(var(--r))}
+.polaroid img,.polaroid .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.polaroid .ph{display:grid;place-items:center;background:linear-gradient(160deg,var(--soft),#fff);color:var(--accent)}
+.polaroid .ph svg{width:40px;height:40px}
+.polaroid span{display:block;padding:10px 4px 12px;min-height:46px;font:italic 600 19px/1.2 var(--serif);color:var(--ink)}
+dialog.viewer{width:min(94vw,560px);padding:10px;border-radius:12px;text-align:center}
+dialog.viewer img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:4px}
+dialog.viewer p{margin:10px 0 4px;font:italic 600 20px/1.3 var(--serif)}
+.closing{padding-top:40px}
+.closing .bye{margin:0;font:italic 700 clamp(44px,12vw,60px)/1.1 var(--serif);color:var(--name)}
+.closing .host{margin:8px 0 0;font:italic 600 24px/1.3 var(--serif);color:var(--accent)}
+
 /* ---------- Мусиқа тугмаси ---------- */
 .sound{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;
   border:0;background:var(--btn);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -217,7 +248,8 @@ dialog .msg{margin:12px 0 0;font-size:16px}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
   .hero .rv,.block{opacity:1;transform:none}
-  .cloud,.fall{display:none}
+  .cloud,.fall,.petal{display:none}
+  .polaroid{opacity:1;transform:rotate(var(--r))}
   .stop{opacity:1;transform:none}
   .balloons.up .balloon{opacity:1;transform:none}
 }
@@ -250,7 +282,14 @@ dialog .msg{margin:12px 0 0;font-size:16px}
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" id="invBlock" hidden>
+    <div class="card">
+      <p class="inv-head" id="invHead"></p>
+      <p class="inv-text" id="invText"></p>
+    </div>
+  </section>
+
+  <section class="block" id="wishBlock">
     <div class="card">
       <p class="wish" id="wish"></p>
       <p class="from" id="from" hidden></p>
@@ -287,6 +326,32 @@ dialog .msg{margin:12px 0 0;font-size:16px}
     </div>
   </section>
 
+  <section class="block" id="cdBlock" hidden>
+    <div class="card"><p class="label" id="cdLabel"></p><div class="cd" id="cd"></div></div>
+  </section>
+
+  <section class="block" id="placeBlock" hidden>
+    <div class="card">
+      <p class="label" id="placeLabel"></p>
+      <p class="venue" id="venue"></p>
+      <p class="addr" id="addr"></p>
+      <a class="btn" id="mapBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span id="mapLabel"></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="block" id="photosBlock" hidden>
+    <p class="label" id="photosLabel"></p>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <section class="block closing" id="byeBlock" hidden>
+    <p class="bye" id="bye"></p>
+    <p class="host" id="byeHost"></p>
+  </section>
+
   <footer class="foot">
     <a class="btn ghost" href="./" data-t="makeOwn"></a>
     <span class="sign"><span id="tplName"></span> · <a href="./">shirin.day</a></span>
@@ -314,6 +379,7 @@ dialog .msg{margin:12px 0 0;font-size:16px}
   </form>
 </dialog>
 
+<dialog class="viewer" id="viewer"><img id="viewerImg" alt=""><p id="viewerCap"></p></dialog>
 <canvas class="confetti" id="confetti" hidden></canvas>
 <audio id="music" preload="none" loop></audio>
 
@@ -354,10 +420,21 @@ const THEMES = {
     colors: { "--accent":"#A1690F", "--name":"#3E6B47", "--btn":"#4A7A51", "--mark":"#5B8F5E", "--ink":"#3B3425", "--muted":"#6E6650", "--line":"#EEE1C2" },
     hero: { art:"bottom.webp", cls:"garland" },
     pathIcons: ["flower-1", "flower-2"],
-    branches: true,
+    branches: true, compact: true,
     /* учиб тушадиганлар: файл ва ўлчам (px) */
     fall: [ ["petal-1",22], ["leaf-1",30], ["petal-2",18], ["flower-1",26], ["petal-3",20], ["leaf-2",28], ["petal-4",16],
             ["flower-2",24], ["leaf-3",26], ["petal-1",16], ["petal-3",24], ["leaf-1",22], ["petal-2",20], ["flower-1",20] ]
+  },
+  sham: {
+    name: "Sham",
+    dir: "assets/sham/",
+    music: "ever-after-waltz",
+    sky: null, skyCss: "linear-gradient(180deg,#FFF7F1,#FCE7DA)", skyColor: "#FDF4ED",
+    colors: { "--accent":"#C2410C", "--name":"#8A3B12", "--btn":"#C2410C", "--mark":"#E4683A", "--ink":"#3D2A22", "--muted":"#7A6255", "--line":"#F3D9C8", "--soft":"#FCEDE3" },
+    hero: { art:"hero.webp", cls:"sham-art" },
+    compact: true,
+    /* CSS гул барглари: ранглар (расмлар тайёр бўлганда fall рўйхатига алмашади) */
+    petals: ["#F9B9A0", "#F7C6D3", "#E9CDF2", "#FBD3B0"]
   }
 };
 /* Торт расми (шамларсиз) ва шамлар турадиган жой: top — юза баландлиги (%), from/to — шамлар оралиғи (%) */
@@ -367,6 +444,8 @@ const CAKE = { src:"assets/cake/cake.webp", wicks:[[36.6, 0.5], [49.9, 0.4], [62
 const CANDLE_COLORS = ["#F9A8D4", "#C4B5FD", "#93C5FD", "#FCD34D", "#F9A8D4", "#C4B5FD", "#93C5FD"];
 /* Рақамли шарлар: assets/balloons/<ранг>-<рақам>.webp, ранг — "pink" ёки "blue" */
 const BALLOON_COLORS = ["pink", "blue"];
+/* Рус тилида ёш: 21 год, 22 года, 25 лет */
+const ruYears = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "год" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "года" : "лет"; };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-8-5-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 16 12 21 12 21Z"/></svg>';
 const CIRCLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
@@ -381,6 +460,14 @@ const T = {
     wdShort: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Создать своё поздравление",
+    inv: { what:"Приглашение", eyebrow:"Приглашение на день рождения", age: n => `${n} ${ruYears(n)}`,
+      head:"Приглашаю вас!", dear: n => `${n}, приглашаю тебя!`,
+      textYou:"Очень жду тебя на своём дне рождения. Будет весело, вкусно и очень душевно!",
+      textAll:"Очень жду вас на своём дне рождения. Будет весело, вкусно и очень душевно!",
+      wd:["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],
+      when:(d, m, wd, t) => `${wd}, ${d} ${m} · ${t}`, until:"До праздника осталось", units:["дней","часов","минут","секунд"],
+      place:"Место", map:"Открыть в 2GIS", photos:"Наши моменты", photoHint:"Здесь будут ваши фото",
+      bye:"Жду тебя!", byeAll:"Жду вас!", makeOwn:"Создать своё приглашение" },
     pathTitle: "Мои пожелания",
     cake: { title:"Загадайте желание", hint:"и задуйте свечи", blow:"Задуть свечи", listening:"Подуйте в микрофон…", alt:"Или нажмите на огоньки. Звук не записывается.", denied:"Микрофон недоступен. Нажмите на огоньки.", done:"Желание обязательно сбудется!", candle:"Задуть свечу" },
     report: "Пожаловаться", repTitle: "Жалоба",
@@ -398,6 +485,14 @@ const T = {
     wdShort: ["Дс","Сс","Ср","Бс","Жм","Сн","Жс"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Өз құттықтауыңызды жасаңыз",
+    inv: { what:"Шақыру", eyebrow:"Туған күнге шақыру", age: n => `${n} жас`,
+      head:"Сізді шақырамын!", dear: n => `Құрметті ${n}!`,
+      textYou:"Туған күніме келуіңізді асыға күтемін. Көңілді, дәмді әрі жылы болады!",
+      textAll:"Туған күніме келуіңізді асыға күтемін. Көңілді, дәмді әрі жылы болады!",
+      wd:["жексенбі","дүйсенбі","сейсенбі","сәрсенбі","бейсенбі","жұма","сенбі"],
+      when:(d, m, wd, t) => `${d} ${m}, ${wd} · ${t}`, until:"Мерекеге дейін қалды", units:["күн","сағат","минут","секунд"],
+      place:"Мекенжай", map:"2GIS-те ашу", photos:"Біздің сәттер", photoHint:"Мұнда сіздің суреттеріңіз болады",
+      bye:"Сізді күтемін!", byeAll:"Сіздерді күтемін!", makeOwn:"Өз шақыруыңызды жасаңыз" },
     pathTitle: "Менің тілектерім",
     cake: { title:"Тілек тілеңіз", hint:"және шамдарды үрлеп сөндіріңіз", blow:"Шамдарды үрлеу", listening:"Микрофонға үрлеңіз…", alt:"Немесе жалынды басыңыз. Дыбыс жазылмайды.", denied:"Микрофон қолжетімсіз. Жалынды басыңыз.", done:"Тілегіңіз міндетті түрде орындалады!", candle:"Шамды сөндіру" },
     report: "Шағымдану", repTitle: "Шағым",
@@ -415,6 +510,14 @@ const T = {
     wdShort: ["Ду","Се","Чо","Па","Жу","Ша","Як"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Ўз табрикингизни яратинг",
+    inv: { what:"Таклифнома", eyebrow:"Туғилган кунга таклифнома", age: n => `${n} ёш`,
+      head:"Сизни таклиф этаман!", dear: n => `Ҳурматли ${n}!`,
+      textYou:"Туғилган кунимга келишингизни интизорлик билан кутаман. Қувноқ, мазали ва самимий бўлади!",
+      textAll:"Туғилган кунимга келишингизни интизорлик билан кутаман. Қувноқ, мазали ва самимий бўлади!",
+      wd:["якшанба","душанба","сешанба","чоршанба","пайшанба","жума","шанба"],
+      when:(d, m, wd, t) => `${d} ${m}, ${wd} · ${t}`, until:"Байрамгача қолди", units:["кун","соат","дақиқа","сония"],
+      place:"Манзил", map:"2GIS'да очиш", photos:"Бизнинг лаҳзаларимиз", photoHint:"Шу ерда сизнинг суратларингиз",
+      bye:"Сизни кутаман!", byeAll:"Сизларни кутаман!", makeOwn:"Ўз таклифномангизни яратинг" },
     pathTitle: "Менинг тилакларим",
     cake: { title:"Истак қилинг", hint:"ва шамларни пуфлаб ўчиринг", blow:"Шамларни пуфлаш", listening:"Микрофонга пуфланг…", alt:"Ёки олованга босинг. Овоз ёзиб олинмайди.", denied:"Микрофон ишламаяпти. Олованга босинг.", done:"Истагингиз албатта амалга ошади!", candle:"Шамни ўчириш" },
     report: "Шикоят қилиш", repTitle: "Шикоят",
@@ -432,6 +535,12 @@ const MISSING = {
 
 /* ===== Демо табриклар (база уланмагунча). wishId — тайёр тилак, wish — ўз матни; mark — "heart" ёки "circle" ===== */
 const DEMO = {
+  "kamola":    { template:"sham", kind:"invite", occasion:"birthday", lang:"ru",      host:"Камола",  age:25, date:"2026-12-20T19:00:00+05:00", mark:"heart",
+                 venue:"Ресторан «Лаззат»", address:"Шымкент, проспект Тауке хана, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
+  "kamola-kk": { template:"sham", kind:"invite", occasion:"birthday", lang:"kk",      host:"Айгерім", age:30, date:"2026-12-20T19:00:00+05:00", mark:"circle",
+                 venue:"«Алтын Орда» мейрамханасы", address:"Шымкент, Тәуке хан даңғылы, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
+  "kamola-uz": { template:"sham", kind:"invite", occasion:"birthday", lang:"uz-Cyrl", host:"Камола",  age:22, date:"2026-12-20T19:00:00+05:00", mark:"heart",
+                 venue:"«Лаззат» ресторани", address:"Шымкент, Тауке хан шоҳ кўчаси, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
   "aziza":     { template:"gul", occasion:"birthday", lang:"ru",      to:"Азиза", from:"Мадина", date:"2026-12-20", mark:"heart",  wishId:"b3", path:["p2","p3","p4","p5"], age:20, balloons:"pink" },
   "aziza-kk":  { template:"gul", occasion:"birthday", lang:"kk",      to:"Әзиза", from:"Айгерім", date:"2026-12-20", mark:"circle", wishId:"b4", path:["p1","p3","p5","p6"], age:35, balloons:"blue" },
   "aziza-uz":  { template:"gul", occasion:"birthday", lang:"uz-Cyrl", to:"Азиза", from:"Нигора",  date:"2026-12-20", mark:"heart",  wishId:"b6", path:["p1","p2","p3"], age:22, balloons:"pink" },
@@ -472,6 +581,7 @@ function buildScene(){
   if (!calm) (theme.clouds || []).forEach(c => html.push(`<img class="cloud" src="${theme.dir}cloud-${c.i}.webp" alt="" style="--t:${c.t};--w:${c.w};--d:${c.d}s;--delay:${c.delay}s;--o:${c.o}">`));
   (theme.stars || []).forEach((s, k) => html.push(`<img class="star" src="${theme.dir}star-${s.i}.webp" alt="" style="--x:${s.x};--y:${s.y};--s:${s.s};--d:${s.d}s;--delay:${(-k * .7).toFixed(1)}s">`));
   if (!calm) (theme.fall || []).forEach(([f, size], k) => html.push(`<img class="fall" src="${theme.dir}${f}.webp" alt="" style="--x:${(3 + (k * 37) % 92)}%;--s:${size}px;--d:${(13 + (k * 7) % 9)}s;--delay:${(-k * 1.6).toFixed(1)}s;--dx:${(k % 2 ? 1 : -1) * (24 + (k * 13) % 30)}px">`));
+  if (!calm && theme.petals) for (let k = 0; k < 14; k++) html.push(`<i class="petal" style="--x:${(3 + (k * 37) % 92)}%;--s:${10 + (k * 5) % 9}px;--c:${theme.petals[k % theme.petals.length]};--d:${(14 + (k * 7) % 10)}s;--delay:${(-k * 1.7).toFixed(1)}s;--dx:${(k % 2 ? 1 : -1) * (24 + (k * 13) % 30)}px"></i>`);
   if (theme.branches) html.push(`<span class="branch l" style="--d:6s"><img src="${theme.dir}branch.webp" alt=""></span><span class="branch r" style="--d:7.5s"><img src="${theme.dir}branch.webp" alt=""></span>`);
   box.innerHTML = html.join("");
 }
@@ -496,10 +606,11 @@ function renderCalendar(iso, mark){
 
 function render(res){
   theme = THEMES[(res.data && res.data.template)] || THEMES.saroy;
-  document.documentElement.style.setProperty("--sky", `url("${theme.dir}${theme.sky}")`);
+  document.documentElement.style.setProperty("--sky", theme.sky ? `url("${theme.dir}${theme.sky}")` : (theme.skyCss || "none"));
   document.querySelector('meta[name="theme-color"]').content = theme.skyColor;
   document.body.classList.add("t-" + ((res.data && THEMES[res.data.template]) ? res.data.template : "saroy"));
   document.documentElement.style.setProperty("--sky-color", theme.skyColor);
+  if (theme.compact) document.body.classList.add("compact");
   for (const [k, v] of Object.entries(theme.colors)) document.documentElement.style.setProperty(k, v);
   buildScene();
 
@@ -514,29 +625,13 @@ function render(res){
   data = res.data;
   L = T[data.lang] || T.ru;
   document.documentElement.lang = data.lang || "ru";
-  const to = clean(data.to, 40), from = clean(data.from, 40);
-  document.title = `${L.what} · ${to}`;
   document.querySelectorAll("[data-t]").forEach(el => { const v = L[el.dataset.t]; if (typeof v === "string") el.textContent = v; });
-
-  $("#coverWhat").textContent = L.what;
-  $("#coverWho").textContent = to;
   $("#envImg").src = theme.dir + "envelope.webp";
-  $("#heroWhat").textContent = L.what;
-  $("#heroName").textContent = to;
-  $("#heroOcc").textContent = L.occ[data.occasion] || L.occ.birthday;
   $("#heroArt").src = theme.dir + theme.hero.art;
   $("#heroArt").classList.add(theme.hero.cls);
   if (theme.hero.front) $("#front").src = theme.dir + theme.hero.front; else $("#front").remove();
 
-  // Тилак: ўз матни ёки тайёр тилаклардан
-  const lib = ((window.SHIRIN_WISHES || {})[data.occasion || "birthday"] || {})[data.lang] || [];
-  const ready = lib.find(w => w.id === data.wishId) || lib[0];
-  $("#wish").textContent = clean(data.wish, 600) || (ready ? ready.text : "");
-  if (from){ $("#from").textContent = L.from(from); $("#from").hidden = false; }
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(data.date || "")) renderCalendar(data.date, data.mark); else $("#calBlock").hidden = true;
-
-  renderJourney();
+  if (data.kind === "invite") renderInvite(); else renderGreeting();
 
   $("#tplName").textContent = theme.name;
   $("#music").src = `assets/music/${data.music || theme.music}.mp3`;
@@ -547,6 +642,108 @@ function render(res){
   revealOnScroll();
 }
 
+/* ===== Табрик ===== */
+function renderGreeting(){
+  const to = clean(data.to, 40), from = clean(data.from, 40);
+  document.title = `${L.what} · ${to}`;
+  $("#coverWhat").textContent = L.what;
+  $("#coverWho").textContent = to;
+  $("#heroWhat").textContent = L.what;
+  $("#heroName").textContent = to;
+  $("#heroOcc").textContent = L.occ[data.occasion] || L.occ.birthday;
+
+  // Тилак: ўз матни ёки тайёр тилаклардан
+  const lib = ((window.SHIRIN_WISHES || {})[data.occasion || "birthday"] || {})[data.lang] || [];
+  const ready = lib.find(w => w.id === data.wishId) || lib[0];
+  $("#wish").textContent = clean(data.wish, 600) || (ready ? ready.text : "");
+  if (from){ $("#from").textContent = L.from(from); $("#from").hidden = false; }
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(data.date || "")) renderCalendar(data.date, data.mark); else $("#calBlock").hidden = true;
+
+  renderJourney();
+}
+
+/* ===== Таклифнома: меҳмонни чақиради, «келасизми» сўралмайди ===== */
+/* Меҳмон исми ?g=Анвар. Фақат матн сифатида қўйилади */
+function guestName(){ return clean((qs.get("g") || "").replace(/[<>]/g, "").replace(/\s+/g, " "), 40); }
+/* Сана тадбир жойининг вақтида (ISO даги +05:00), меҳмон телефонидаги минтақадан қатъи назар */
+function eventParts(iso){
+  const m = /([+-])(\d\d):?(\d\d)$/.exec(iso);
+  const off = m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 300;
+  const d = new Date(new Date(iso).getTime() + off * 60000), p = n => String(n).padStart(2, "0");
+  return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), wd:d.getUTCDay(), time:`${p(d.getUTCHours())}:${p(d.getUTCMinutes())}` };
+}
+function renderInvite(){
+  const I = L.inv, host = clean(data.host, 40), g = guestName(), age = parseInt(data.age, 10);
+  document.title = `${I.what} · ${host}`;
+  $("#coverWhat").textContent = I.what;
+  $("#coverWho").textContent = g || host;
+  $("#heroWhat").textContent = I.eyebrow;
+  $("#heroName").textContent = host;
+  if (age > 0) $("#heroOcc").textContent = I.age(age); else $("#heroOcc").hidden = true;
+  document.querySelector('[data-t="makeOwn"]').textContent = I.makeOwn;
+  $("#wishBlock").hidden = true; $("#journey").hidden = true;
+
+  $("#invBlock").hidden = false;
+  $("#invHead").textContent = g ? I.dear(g) : I.head;
+  $("#invText").textContent = clean(data.text, 600) || (g ? I.textYou : I.textAll);
+
+  const e = eventParts(data.date || "");
+  if (!isNaN(e.y)){
+    renderCalendar(`${e.y}-${String(e.m).padStart(2, "0")}-${String(e.d).padStart(2, "0")}`, data.mark);
+    $("#calWhen").textContent = I.when(e.d, L.monthsOf[e.m - 1], I.wd[e.wd], e.time);
+    $("#cdBlock").hidden = false;
+    $("#cdLabel").textContent = I.until;
+    $("#cd").innerHTML = I.units.map(() => `<div><b>0</b><span></span></div>`).join("");
+    $("#cd").querySelectorAll("span").forEach((s, i) => s.textContent = I.units[i]);
+    tick(); setInterval(tick, 1000);
+  } else $("#calBlock").hidden = true;
+
+  if (data.venue || data.address){
+    $("#placeBlock").hidden = false;
+    $("#placeLabel").textContent = I.place;
+    $("#venue").textContent = clean(data.venue, 80);
+    $("#addr").textContent = clean(data.address, 160);
+    $("#mapLabel").textContent = I.map;
+    if (/^https:\/\/(\w+\.)?2gis\.(kz|ru|com)\//.test(data.map || "")) $("#mapBtn").href = data.map; else $("#mapBtn").hidden = true;
+  }
+  renderPhotos(I);
+  $("#byeBlock").hidden = false;
+  $("#bye").textContent = g ? I.bye : I.byeAll;
+  $("#byeHost").textContent = host;
+}
+
+/* Тескари санаш: байрам ўтгач бўлим яширилади */
+function tick(){
+  const ms = new Date(data.date).getTime() - Date.now();
+  if (!(ms > 0)){ $("#cdBlock").hidden = true; return; }
+  const v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+  $("#cd").querySelectorAll("b").forEach((b, i) => { const s = String(v[i]); if (b.textContent !== s) b.textContent = s; });
+}
+
+/* Дугоналар билан суратлар: полароидлар; босилса катта кўринади */
+function renderPhotos(I){
+  const list = (Array.isArray(data.photos) ? data.photos : []).filter(x => x && x.src).slice(0, 8);
+  const box = $("#photos"), rot = [-4, 3, -2, 4, -3, 2, -4, 3];
+  if (!list.length && !data.demo) return;
+  $("#photosBlock").hidden = false;
+  $("#photosLabel").textContent = I.photos;
+  const items = list.length ? list : [{ cap: I.photoHint }, { cap: "" }, { cap: "" }];
+  items.forEach((x, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "polaroid";
+    b.style.setProperty("--r", rot[k] + "deg"); b.style.setProperty("--k", k);
+    if (x.src){ const img = document.createElement("img"); img.src = x.src; img.alt = clean(x.caption, 80); img.loading = "lazy"; b.append(img); }
+    else { b.insertAdjacentHTML("beforeend", `<span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>`); b.disabled = true; b.style.cursor = "default"; }
+    const cap = document.createElement("span"); cap.textContent = clean(x.caption || x.cap, 60); b.append(cap);
+    if (x.src) b.addEventListener("click", () => {
+      $("#viewerImg").src = x.src; $("#viewerCap").textContent = clean(x.caption, 80);
+      const v = $("#viewer"); if (v.showModal) v.showModal(); else v.setAttribute("open", "");
+    });
+    box.append(b);
+  });
+}
+$("#viewer").addEventListener("click", () => { const v = $("#viewer"); v.close ? v.close() : v.removeAttribute("open"); });
+
 /* ===== Тилаклар йўли ===== */
 function renderJourney(){
   const lib = (window.SHIRIN_PATH || {})[data.lang] || [];
@@ -554,7 +751,7 @@ function renderJourney(){
     .map(x => typeof x === "string" ? lib.find(w => w.id === x) : x)
     .filter(x => x && x.title).slice(0, 6);
   $("#pathTitle").textContent = items.length ? L.pathTitle : "";
-  const icons = theme.pathIcons;
+  const icons = theme.pathIcons || [];
   items.forEach((w, i) => {
     const row = document.createElement("div"); row.className = "stop" + (i % 2 ? " r" : "");
     const dot = document.createElement("span"); dot.className = "dot";
@@ -735,7 +932,7 @@ function autoScroll(){
     const px = Math.floor(acc); if (px >= 1){ acc -= px; window.scrollBy(0, px); }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop();
     const cake = document.getElementById("cake");                       // торт экранга чиққанда тўхтайди — меҳмон шамларни ўчирсин
-    if (cake && !$("#cakeZone").hidden && cake.getBoundingClientRect().bottom < innerHeight * .8) return stop();
+    if (cake && !$("#journey").hidden && !$("#cakeZone").hidden && cake.getBoundingClientRect().bottom < innerHeight * .8) return stop();
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
