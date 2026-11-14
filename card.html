@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&text=0123456789&display=swap">
 <style>
 /* Shirin: табрик саҳифаси. Битта саҳифа, кўриниши шаблон мавзусидан (THEMES) олинади. Биринчи мавзу — Saroy (қаср). */
 :root{
@@ -114,6 +115,59 @@ body.go .hero .rv{opacity:1;transform:none;transition:opacity 1s ease,transform 
 .sign a{color:inherit;text-decoration:none}
 .report{border:0;background:none;padding:8px;font:500 14px/1 var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
+/* ---------- Тилаклар йўли: нуқтали йўл, ҳар бурилишда тилак ---------- */
+.journey{position:relative;padding-top:24px}
+.jtitle{margin-bottom:8px}
+.path{position:relative;padding:34px 0 0}
+#pathSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.path .track{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:.1 13;opacity:.35}
+.path .done{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:.75}
+.stop{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin:0 0 58px;opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.stop.r{flex-direction:row-reverse}
+.stop.on{opacity:1;transform:none}
+.stop .dot{flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 12px 26px -16px rgba(80,40,120,.55)}
+.stop .dot img{width:30px;height:auto}
+.stop.on .dot img{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-40deg)}}
+.bubble{flex:1;min-width:0;background:var(--card);border-radius:22px;padding:14px 18px;text-align:left;box-shadow:0 16px 36px -28px rgba(80,40,120,.5)}
+.stop.r .bubble{text-align:right}
+.bubble b{display:block;font:italic 700 26px/1.15 var(--serif);color:var(--name)}
+.bubble span{display:block;margin-top:2px;font-size:16px;line-height:1.45;color:var(--muted)}
+
+/* ---------- Торт ва шамлар ---------- */
+.cake-zone{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:96px 0 20px}
+.cake{position:relative;width:min(78%,300px);--wind:0}
+.cake-art svg,.cake-art img{display:block;width:100%;height:auto}
+.candles{position:absolute;inset:0;pointer-events:none}
+.candle{position:absolute;bottom:var(--b);left:var(--x);width:28px;height:var(--h);margin-left:-14px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.candle .stick{position:absolute;left:8px;right:8px;bottom:0;height:calc(100% - 22px);border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(135deg,#fff 0 5px,var(--c) 5px 10px);box-shadow:inset -2px 0 0 rgba(0,0,0,.06)}
+.candle .stick::before{content:"";position:absolute;left:50%;top:-6px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:#4B3A35}
+/* Олов: ички оқ-сариқ ўзак, ташқи тўқ сариқ, пастда кўкиш асос; шамол (--wind) уни эгади */
+.fl{position:absolute;left:50%;bottom:calc(100% - 26px);width:16px;height:30px;margin-left:-8px;transform-origin:50% 100%;transform:skewX(calc(var(--wind) * -32deg)) scaleY(calc(1 - var(--wind) * .35));transition:transform .08s linear}
+.flame{position:absolute;inset:0;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 92%;
+  background:radial-gradient(ellipse 40% 34% at 50% 74%,#fff 0 45%,rgba(255,255,255,0) 100%),radial-gradient(ellipse 60% 70% at 50% 70%,#FFE9A3 0 40%,#FFB547 70%,rgba(255,140,40,0) 100%);
+  animation:flick var(--f,.16s) ease-in-out infinite alternate}
+.flame::before{content:"";position:absolute;left:30%;right:30%;bottom:6%;height:22%;border-radius:50%;background:rgba(120,150,255,.55);filter:blur(1px)}
+.flame::after{content:"";position:absolute;left:-90%;right:-90%;top:-20%;bottom:-40%;border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.35),rgba(255,200,90,0) 65%)}
+@keyframes flick{from{transform:scale(.96,.94) rotate(-2.5deg)}to{transform:scale(1.03,1.07) rotate(2.5deg)}}
+.candle.out .fl{transform:scale(0);opacity:0;transition:transform .35s ease-in,opacity .35s ease-in}
+.smoke{position:absolute;left:50%;bottom:calc(100% - 26px);width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(150,140,160,.55);filter:blur(3px);animation:smoke 2.2s ease-out forwards;pointer-events:none}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}50%{transform:translate(6px,-40px) scale(1.6);opacity:.4}100%{transform:translate(-4px,-90px) scale(2.6);opacity:0}}
+.cake-title{margin:18px 0 2px;font:italic 700 clamp(30px,8vw,38px)/1.15 var(--serif);color:var(--name);text-wrap:balance}
+.cake-hint{margin:0 0 16px;font:italic 600 21px/1.3 var(--serif);color:var(--accent)}
+#blowBtn.listening{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(109,40,217,.15)}}
+.cake-note{margin:10px 0 0;font-size:14px;color:var(--muted);max-width:30ch}
+
+/* Рақамли шарлар: шамлар ўчгач пастдан сузиб чиқади */
+.balloons{position:absolute;left:0;right:0;top:-84px;display:flex;justify-content:center;pointer-events:none;z-index:2}
+.balloon{width:min(30vw,128px);margin:0 -10px;transform:translateY(80vh);opacity:0}
+.balloon svg{display:block;width:100%;height:auto;overflow:visible}
+.balloons.up .balloon{animation:rise 2.6s cubic-bezier(.2,.8,.25,1) forwards,bobb 4s ease-in-out 2.6s infinite;animation-delay:calc(var(--k) * .25s),calc(2.6s + var(--k) * .25s)}
+@keyframes rise{to{transform:translateY(0) rotate(var(--r));opacity:1}}
+@keyframes bobb{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(calc(var(--r) * -1))}}
+.confetti{position:fixed;inset:0;z-index:26;pointer-events:none}
+
 /* ---------- Мусиқа тугмаси ---------- */
 .sound{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;
   border:0;background:var(--btn);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -145,6 +199,8 @@ dialog .msg{margin:12px 0 0;font-size:16px}
   *{transition:none!important;animation:none!important}
   .hero .rv,.block{opacity:1;transform:none}
   .cloud{display:none}
+  .stop{opacity:1;transform:none}
+  .balloons.up .balloon{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -179,6 +235,28 @@ dialog .msg{margin:12px 0 0;font-size:16px}
     <div class="card">
       <p class="wish" id="wish"></p>
       <p class="from" id="from" hidden></p>
+    </div>
+  </section>
+
+  <section class="journey" id="journey">
+    <p class="eyebrow jtitle" id="pathTitle"></p>
+    <div class="path" id="path">
+      <svg id="pathSvg" aria-hidden="true"><path class="track" id="pathTrack"/><path class="done" id="pathDone"/></svg>
+      <div id="stops"></div>
+      <div class="cake-zone" id="cakeZone">
+        <div class="balloons" id="balloons" aria-hidden="true"></div>
+        <div class="cake" id="cake">
+          <div class="cake-art" id="cakeArt"></div>
+          <div class="candles" id="candles"></div>
+        </div>
+        <h2 class="cake-title" id="cakeTitle"></h2>
+        <p class="cake-hint" id="cakeHint"></p>
+        <button class="btn" id="blowBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span id="blowLabel"></span>
+        </button>
+        <p class="cake-note" id="cakeNote"></p>
+      </div>
     </div>
   </section>
 
@@ -217,6 +295,7 @@ dialog .msg{margin:12px 0 0;font-size:16px}
   </form>
 </dialog>
 
+<canvas class="confetti" id="confetti" hidden></canvas>
 <audio id="music" preload="none" loop></audio>
 
 <script src="assets/js/wishes.js"></script>
@@ -247,6 +326,28 @@ const THEMES = {
     ]
   }
 };
+/* Торт: акварел расм тайёр бўлгунча SVG. top — шамлар турадиган юза баландлиги (%), from/to — шамлар оралиғи (%) */
+const CAKE_SVG = `<svg viewBox="0 0 300 230" aria-hidden="true">
+  <ellipse cx="150" cy="212" rx="138" ry="14" fill="#fff" opacity=".85"/><ellipse cx="150" cy="210" rx="118" ry="9" fill="#EAD7F2"/>
+  <rect x="38" y="118" width="224" height="90" rx="16" fill="#F9C6DA"/>
+  <path d="M38 134c0-9 7-16 16-16h192c9 0 16 7 16 16v6c-8 0-8 14-16 14s-8-12-16-12-8 18-16 18-8-16-16-16-8 12-16 12-8-14-16-14-8 20-16 20-8-18-16-18-8 12-16 12-8-10-16-10-8 16-16 16-8-14-16-14-8 8-16 8-8-12-16-12z" fill="#FFF7FB"/>
+  ${[60,92,124,156,188,220,244].map((x,i)=>`<circle cx="${x}" cy="${178+(i%2)*10}" r="4" fill="#fff" opacity=".9"/>`).join("")}
+  <rect x="76" y="58" width="148" height="66" rx="13" fill="#E3CFFA"/>
+  <path d="M76 71c0-7 6-13 13-13h122c7 0 13 6 13 13v4c-6 0-6 11-12 11s-6-9-12-9-6 14-12 14-6-12-12-12-6 9-12 9-6-11-12-11-6 15-12 15-6-13-12-13-6 9-12 9-6-8-12-8-6 12-12 12-6-10-12-10z" fill="#FFF7FB"/>
+  ${[96,128,160,192,212].map((x,i)=>`<circle cx="${x}" cy="${104+(i%2)*6}" r="3.2" fill="#F9A8D4"/>`).join("")}
+</svg>`;
+const CAKE_GEOM = { top: 26, from: 32, to: 68 };
+const CANDLE_COLORS = ["#F9A8D4", "#C4B5FD", "#93C5FD", "#FCD34D", "#F9A8D4", "#C4B5FD", "#93C5FD"];
+const BALLOON = { pink:["#FFE4F0","#F9A8D4","#EC4899","#BE185D"], blue:["#E0F2FE","#93C5FD","#3B82F6","#1D4ED8"] };
+function balloonSVG(d, c, k){
+  const id = `bg${k}`;
+  return `<svg viewBox="0 0 120 210" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".9" y2="1">
+    <stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".75" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>
+    <path d="M60 150c-6 18 8 30 0 58" fill="none" stroke="#B7A9C4" stroke-width="1.6"/>
+    <text x="60" y="148" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,sans-serif" font-weight="700" font-size="170" fill="url(#${id})" stroke="${c[2]}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${d}</text>
+    <text x="57" y="143" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,sans-serif" font-weight="700" font-size="170" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="26 420">${d}</text>
+  </svg>`;
+}
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-8-5-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 16 12 21 12 21Z"/></svg>';
 const CIRCLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
@@ -261,6 +362,8 @@ const T = {
     wdShort: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Создать своё поздравление",
+    pathTitle: "Мои пожелания",
+    cake: { title:"Загадайте желание", hint:"и задуйте свечи", blow:"Задуть свечи", listening:"Подуйте в микрофон…", alt:"Или нажмите на огоньки. Звук не записывается.", denied:"Микрофон недоступен. Нажмите на огоньки.", done:"Желание обязательно сбудется!", candle:"Задуть свечу" },
     report: "Пожаловаться", repTitle: "Жалоба",
     reasons: ["Неверная информация","Оскорбительное содержание","Мошенничество","Другая причина"],
     comment: "Комментарий (необязательно)", send: "Отправить", cancel: "Отмена",
@@ -276,6 +379,8 @@ const T = {
     wdShort: ["Дс","Сс","Ср","Бс","Жм","Сн","Жс"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Өз құттықтауыңызды жасаңыз",
+    pathTitle: "Менің тілектерім",
+    cake: { title:"Тілек тілеңіз", hint:"және шамдарды үрлеп сөндіріңіз", blow:"Шамдарды үрлеу", listening:"Микрофонға үрлеңіз…", alt:"Немесе жалынды басыңыз. Дыбыс жазылмайды.", denied:"Микрофон қолжетімсіз. Жалынды басыңыз.", done:"Тілегіңіз міндетті түрде орындалады!", candle:"Шамды сөндіру" },
     report: "Шағымдану", repTitle: "Шағым",
     reasons: ["Қате мәлімет","Қорлайтын мазмұн","Алаяқтық","Басқа себеп"],
     comment: "Түсініктеме (міндетті емес)", send: "Жіберу", cancel: "Болдырмау",
@@ -291,6 +396,8 @@ const T = {
     wdShort: ["Ду","Се","Чо","Па","Жу","Ша","Як"],
     day: (d, m) => `${d} ${m}`,
     makeOwn: "Ўз табрикингизни яратинг",
+    pathTitle: "Менинг тилакларим",
+    cake: { title:"Истак қилинг", hint:"ва шамларни пуфлаб ўчиринг", blow:"Шамларни пуфлаш", listening:"Микрофонга пуфланг…", alt:"Ёки олованга босинг. Овоз ёзиб олинмайди.", denied:"Микрофон ишламаяпти. Олованга босинг.", done:"Истагингиз албатта амалга ошади!", candle:"Шамни ўчириш" },
     report: "Шикоят қилиш", repTitle: "Шикоят",
     reasons: ["Нотўғри маълумот","Ҳақоратли мазмун","Фирибгарлик","Бошқа сабаб"],
     comment: "Изоҳ (ихтиёрий)", send: "Юбориш", cancel: "Бекор қилиш",
@@ -306,9 +413,9 @@ const MISSING = {
 
 /* ===== Демо табриклар (база уланмагунча). wishId — тайёр тилак, wish — ўз матни; mark — "heart" ёки "circle" ===== */
 const DEMO = {
-  "madina":    { template:"saroy", occasion:"birthday", lang:"ru",      to:"Мадина", from:"Айгерим", date:"2026-12-12", mark:"heart",  wishId:"b1" },
-  "madina-kk": { template:"saroy", occasion:"birthday", lang:"kk",      to:"Мадина", from:"Айгерім", date:"2026-12-12", mark:"circle", wishId:"b2" },
-  "madina-uz": { template:"saroy", occasion:"birthday", lang:"uz-Cyrl", to:"Мадина", from:"Дилноза", date:"2026-12-12", mark:"heart",
+  "madina":    { template:"saroy", occasion:"birthday", lang:"ru",      to:"Мадина", from:"Айгерим", date:"2026-12-12", mark:"heart",  wishId:"b1", path:["p1","p2","p3","p5"], age:25, balloons:"pink", candles:3 },
+  "madina-kk": { template:"saroy", occasion:"birthday", lang:"kk",      to:"Мадина", from:"Айгерім", date:"2026-12-12", mark:"circle", wishId:"b2", path:["p1","p2","p4","p6"], age:30, balloons:"blue", candles:5 },
+  "madina-uz": { template:"saroy", occasion:"birthday", lang:"uz-Cyrl", to:"Мадина", from:"Дилноза", date:"2026-12-12", mark:"heart", path:["p2","p3","p5"], age:18, balloons:"pink", candles:3,
                  wish:"Азизам, туғилган кунинг билан! Сен билан ўтган ҳар бир кун — байрам. Доим шундай қувноқ ва бахтли бўл!" }
 };
 
@@ -402,6 +509,8 @@ function render(res){
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(data.date || "")) renderCalendar(data.date, data.mark); else $("#calBlock").hidden = true;
 
+  renderJourney();
+
   $("#tplName").textContent = theme.name;
   $("#music").src = `assets/music/${data.music || theme.music}.mp3`;
   $("#sound").setAttribute("aria-label", L.soundOff);
@@ -409,6 +518,164 @@ function render(res){
   $("#main").hidden = false;
   $("#cover").hidden = false;
   revealOnScroll();
+}
+
+/* ===== Тилаклар йўли ===== */
+function renderJourney(){
+  const lib = (window.SHIRIN_PATH || {})[data.lang] || [];
+  const items = (Array.isArray(data.path) ? data.path : ["p1","p2","p3","p4"])
+    .map(x => typeof x === "string" ? lib.find(w => w.id === x) : x)
+    .filter(x => x && x.title).slice(0, 6);
+  $("#pathTitle").textContent = items.length ? L.pathTitle : "";
+  const stars = [1, 3, 5, 9, 6, 7];
+  items.forEach((w, i) => {
+    const row = document.createElement("div"); row.className = "stop" + (i % 2 ? " r" : "");
+    const dot = document.createElement("span"); dot.className = "dot";
+    const img = document.createElement("img"); img.src = `${theme.dir}star-${stars[i % stars.length]}.webp`; img.alt = ""; dot.append(img);
+    const bub = document.createElement("div"); bub.className = "bubble";
+    const b = document.createElement("b"); b.textContent = clean(w.title, 40);
+    const sp = document.createElement("span"); sp.textContent = clean(w.text, 160);
+    bub.append(b, sp); row.append(dot, bub); $("#stops").append(row);
+  });
+  if (data.cake === false){ $("#cakeZone").hidden = true; } else renderCake();
+  if (!items.length && data.cake === false) $("#journey").hidden = true;
+  requestAnimationFrame(layoutPath);
+  addEventListener("resize", layoutPath);
+  addEventListener("scroll", drawPath, { passive:true });
+}
+
+let pathLen = 0, stopYs = [];
+function layoutPath(){
+  const box = $("#path"), r = box.getBoundingClientRect();
+  const pts = [{ x: r.width / 2, y: 0 }];
+  stopYs = [];
+  document.querySelectorAll("#stops .dot").forEach(d => {
+    const q = d.getBoundingClientRect(); const y = q.top - r.top + q.height / 2;
+    pts.push({ x: q.left - r.left + q.width / 2, y }); stopYs.push(y);
+  });
+  if (!$("#cakeZone").hidden){
+    const c = $("#cake").getBoundingClientRect();
+    pts.push({ x: c.left - r.left + c.width / 2, y: c.top - r.top - 40 });
+  }
+  let d = `M${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
+    d += ` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+  }
+  $("#pathTrack").setAttribute("d", d); $("#pathDone").setAttribute("d", d);
+  pathLen = $("#pathDone").getTotalLength();
+  $("#pathDone").style.strokeDasharray = `${pathLen} ${pathLen}`;
+  drawPath();
+}
+function drawPath(){
+  const r = $("#path").getBoundingClientRect();
+  const p = Math.max(0, Math.min(1, (innerHeight * 0.72 - r.top) / r.height));
+  $("#pathDone").style.strokeDashoffset = pathLen * (1 - p);
+  const reach = p * r.height;
+  document.querySelectorAll("#stops .stop").forEach((s, i) => { if (reach >= stopYs[i] - 30) s.classList.add("on"); });
+}
+
+/* ===== Торт: шамлар, микрофон орқали ўчириш ===== */
+function renderCake(){
+  $("#cakeArt").innerHTML = theme.cake ? `<img src="${theme.dir}${theme.cake}" alt="">` : CAKE_SVG;
+  const g = theme.cakeGeom || CAKE_GEOM;
+  const n = Math.max(1, Math.min(7, parseInt(data.candles, 10) || 3));
+  for (let i = 0; i < n; i++){
+    const c = document.createElement("button"); c.type = "button"; c.className = "candle"; c.setAttribute("aria-label", L.cake.candle);
+    const x = n === 1 ? 50 : g.from + (g.to - g.from) * i / (n - 1);
+    c.style.cssText = `--x:${x}%;--b:${100 - g.top - 1}%;--h:${n > 4 ? 64 : 72}px;--c:${CANDLE_COLORS[i]};--f:${(.13 + Math.random() * .08).toFixed(2)}s`;
+    c.innerHTML = `<span class="stick"></span><span class="fl"><span class="flame"></span></span>`;
+    c.addEventListener("click", () => blowOut(c));
+    $("#candles").append(c);
+  }
+  $("#cakeTitle").textContent = L.cake.title;
+  $("#cakeHint").textContent = L.cake.hint;
+  $("#blowLabel").textContent = L.cake.blow;
+  $("#cakeNote").textContent = L.cake.alt;
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) $("#blowBtn").hidden = true;
+  $("#blowBtn").addEventListener("click", listen);
+}
+
+function blowOut(c){
+  if (c.classList.contains("out")) return;
+  c.classList.add("out");
+  for (let k = 0; k < 3; k++){
+    const sm = document.createElement("span"); sm.className = "smoke"; sm.style.animationDelay = `${k * .25}s`;
+    c.append(sm); setTimeout(() => sm.remove(), 2800 + k * 250);
+  }
+  if (!document.querySelector(".candle:not(.out)")) setTimeout(celebrate, 600);
+}
+
+let mic = null;
+async function listen(){
+  if (mic) return;
+  const btn = $("#blowBtn");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const Ctx = window.AudioContext || window.webkitAudioContext; const ctx = new Ctx();
+    const src = ctx.createMediaStreamSource(stream); const an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .3; src.connect(an);
+    mic = { stream, ctx }; const buf = new Uint8Array(an.frequencyBinCount);
+    btn.classList.add("listening"); $("#blowLabel").textContent = L.cake.listening;
+    const wasVol = audio.volume; if (!audio.paused) audio.volume = Math.min(wasVol, .15);   // мусиқа микрофонга халал бермасин
+    let base = 0, frames = 0, blowMs = 0, last = performance.now(); const t0 = last;
+    const loop = now => {
+      if (!mic) return;
+      const dt = now - last; last = now;
+      an.getByteFrequencyData(buf);
+      let sum = 0; for (let i = 1; i < 60; i++) sum += buf[i];
+      const lvl = sum / 59 / 255;                               // пуфлаш — паст ва ўрта частоталарда кучли шовқин
+      if (frames < 20){ base += lvl / 20; frames++; }
+      const thr = Math.max(.3, base + .2);
+      const wind = Math.max(0, Math.min(1, (lvl - base) / (thr - base + .0001)));
+      $("#cake").style.setProperty("--wind", wind.toFixed(2));   // кучсиз пуфлаганда олов эгилади
+      if (frames >= 20 && lvl > thr){
+        blowMs += dt;
+        if (blowMs > 150){ blowMs = 0; const lit = [...document.querySelectorAll(".candle:not(.out)")]; if (lit.length) blowOut(lit[Math.floor(Math.random() * lit.length)]); }
+      } else blowMs = Math.max(0, blowMs - dt / 2);
+      if (!document.querySelector(".candle:not(.out)") || now - t0 > 25000){ stopMic(); audio.volume = wasVol; return; }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  } catch(e){
+    $("#cakeNote").textContent = L.cake.denied; btn.hidden = true;
+  }
+}
+function stopMic(){
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop()); try { mic.ctx.close(); } catch(e){}
+  mic = null; $("#cake").style.setProperty("--wind", 0);
+  $("#blowBtn").classList.remove("listening"); $("#blowLabel").textContent = L.cake.blow;
+}
+
+function celebrate(){
+  stopMic();
+  $("#cakeTitle").textContent = L.cake.done;
+  $("#cakeHint").hidden = true; $("#blowBtn").hidden = true; $("#cakeNote").hidden = true;
+  confetti();
+  const age = String(parseInt(data.age, 10) || "").slice(0, 3);
+  if (age){
+    const col = BALLOON[data.balloons] || BALLOON.pink;
+    $("#balloons").innerHTML = [...age].map((d, k) => `<span class="balloon" style="--k:${k};--r:${k % 2 ? 4 : -4}deg">${balloonSVG(d, col, k)}</span>`).join("");
+    requestAnimationFrame(() => $("#balloons").classList.add("up"));
+  }
+}
+
+/* Конфетти: енгил, ўзимизники */
+function confetti(){
+  if (calm) return;
+  const cv = $("#confetti"); cv.hidden = false;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+  const ctx = cv.getContext("2d"); const cols = ["#F472B6","#C084FC","#60A5FA","#FCD34D","#FDA4AF","#A78BFA"];
+  const ps = Array.from({ length: 150 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .55, vx: (Math.random() - .5) * 18 * dpr, vy: (-10 - Math.random() * 14) * dpr,
+    w: (5 + Math.random() * 6) * dpr, h: (8 + Math.random() * 8) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  const frame = now => {
+    ctx.clearRect(0, 0, W, H);
+    ps.forEach(p => { p.vy += .45 * dpr; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); });
+    if (now - t0 < 4200) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+  };
+  requestAnimationFrame(frame);
 }
 
 function revealOnScroll(){
@@ -430,6 +697,8 @@ function autoScroll(){
     last = t;
     const px = Math.floor(acc); if (px >= 1){ acc -= px; window.scrollBy(0, px); }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop();
+    const cake = document.getElementById("cake");                       // торт экранга чиққанда тўхтайди — меҳмон шамларни ўчирсин
+    if (cake && !$("#cakeZone").hidden && cake.getBoundingClientRect().bottom < innerHeight * .8) return stop();
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
