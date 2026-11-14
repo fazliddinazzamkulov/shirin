@@ -150,6 +150,10 @@ body.go .hero .rv{opacity:1;transform:none;transition:opacity 1s ease,transform 
 .flame::after{content:"";position:absolute;left:-90%;right:-90%;top:-20%;bottom:-40%;border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.35),rgba(255,200,90,0) 65%)}
 @keyframes flick{from{transform:scale(.96,.94) rotate(-2.5deg)}to{transform:scale(1.03,1.07) rotate(2.5deg)}}
 .candle.out .fl{transform:scale(0);opacity:0;transition:transform .35s ease-in,opacity .35s ease-in}
+/* Расмдаги шам: тугма фитил учи атрофида, олов фитил устида */
+.candle.wick{bottom:auto;top:var(--y);width:46px;height:58px;margin:-52px 0 0 -23px}
+.candle.wick .fl{bottom:4px}
+.candle.wick .smoke{bottom:6px}
 .smoke{position:absolute;left:50%;bottom:calc(100% - 26px);width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(150,140,160,.55);filter:blur(3px);animation:smoke 2.2s ease-out forwards;pointer-events:none}
 @keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}50%{transform:translate(6px,-40px) scale(1.6);opacity:.4}100%{transform:translate(-4px,-90px) scale(2.6);opacity:0}}
 .cake-title{margin:18px 0 2px;font:italic 700 clamp(30px,8vw,38px)/1.15 var(--serif);color:var(--name);text-wrap:balance}
@@ -325,6 +329,8 @@ const THEMES = {
   }
 };
 /* Торт расми (шамларсиз) ва шамлар турадиган жой: top — юза баландлиги (%), from/to — шамлар оралиғи (%) */
+/* wicks бўлса — шамлар расмнинг ўзида, биз фақат оловни фитил учларига қўямиз: [x%, y%] торт расмига нисбатан.
+   wicks бўлмаса — шамларни код чизади (top, from, to бўйича). */
 const CAKE = { src:"assets/cake/cake.webp", top:7, from:34, to:66 };
 const CANDLE_COLORS = ["#F9A8D4", "#C4B5FD", "#93C5FD", "#FCD34D", "#F9A8D4", "#C4B5FD", "#93C5FD"];
 /* Рақамли шарлар: assets/balloons/<ранг>-<рақам>.webp, ранг — "pink" ёки "blue" */
@@ -560,6 +566,15 @@ function drawPath(){
 function renderCake(){
   const g = theme.cake || CAKE;
   $("#cakeArt").innerHTML = `<img src="${g.src}" alt="">`;
+  if (Array.isArray(g.wicks) && g.wicks.length){
+    g.wicks.forEach(([x, y]) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "candle wick"; c.setAttribute("aria-label", L.cake.candle);
+      c.style.cssText = `--x:${x}%;--y:${y}%;--f:${(.13 + Math.random() * .08).toFixed(2)}s`;
+      c.innerHTML = `<span class="fl"><span class="flame"></span></span>`;
+      c.addEventListener("click", () => blowOut(c));
+      $("#candles").append(c);
+    });
+  } else {
   const n = Math.max(1, Math.min(7, parseInt(data.candles, 10) || 3));
   for (let i = 0; i < n; i++){
     const c = document.createElement("button"); c.type = "button"; c.className = "candle"; c.setAttribute("aria-label", L.cake.candle);
@@ -568,6 +583,7 @@ function renderCake(){
     c.innerHTML = `<span class="stick"></span><span class="fl"><span class="flame"></span></span>`;
     c.addEventListener("click", () => blowOut(c));
     $("#candles").append(c);
+  }
   }
   $("#cakeTitle").textContent = L.cake.title;
   $("#cakeHint").textContent = L.cake.hint;
