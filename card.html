@@ -94,6 +94,15 @@ main{position:relative;z-index:2;overflow-x:clip;max-width:520px;margin:0 auto;p
 body.compact .hero{min-height:auto;padding-bottom:12px}
 body.compact .hero .art{margin-top:18px;padding-top:0}
 body.t-gul .hero{padding-top:min(58vw,230px)}
+body.t-sham .hero{padding-top:min(46vw,200px)}
+body.t-sham .hero .art{margin-top:56px}
+body.t-sham .cover{padding-top:max(24px,min(26vw,16vh))}
+/* Sham: биринчи экрандаги шамларда жонли олов */
+.hwrap{position:relative}
+.hero .hwrap.rv{transform:translateY(60px)}
+body.go .hero .hwrap.rv{transform:none}
+.hflame{position:absolute;left:var(--x);top:var(--y);width:0;height:0;--wind:0;pointer-events:none}
+.hflame .fl{bottom:-3px;width:20px;height:38px;margin-left:-10px}
 body.t-gul .cover{padding-top:max(24px,min(30vw,18vh))}
 @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.025) translateY(-3px)}}
 .hero .front{position:absolute;left:-14%;right:-14%;bottom:-6%;width:128%;max-width:none;animation:sway 9s ease-in-out infinite alternate}
@@ -429,12 +438,14 @@ const THEMES = {
     name: "Sham",
     dir: "assets/sham/",
     music: "ever-after-waltz",
-    sky: null, skyCss: "linear-gradient(180deg,#FFF7F1,#FCE7DA)", skyColor: "#FDF4ED",
+    sky: "bg.webp", skyColor: "#FDEBDD",
     colors: { "--accent":"#C2410C", "--name":"#8A3B12", "--btn":"#C2410C", "--mark":"#E4683A", "--ink":"#3D2A22", "--muted":"#7A6255", "--line":"#F3D9C8", "--soft":"#FCEDE3" },
-    hero: { art:"hero.webp", cls:"sham-art" },
+    /* flames — расмдаги шамлар фитилларининг учлари [x%, y%]: устига жонли олов қўйилади */
+    hero: { art:"candles.webp", cls:"sham-art", flames:[[34.4, 16.5], [53.0, 0.7], [69.1, 31.4]] },
     compact: true,
-    /* CSS гул барглари: ранглар (расмлар тайёр бўлганда fall рўйхатига алмашади) */
-    petals: ["#F9B9A0", "#F7C6D3", "#E9CDF2", "#FBD3B0"]
+    branches: "bunting.webp",   // юқори бурчакларда тебранадиган байроқчалар
+    fall: [ ["petal-1",24], ["ribbon-1",22], ["petal-2",20], ["dot-1",12], ["petal-3",26], ["ribbon-2",20], ["petal-4",18],
+            ["dot-2",10], ["petal-5",22], ["petal-1",18], ["ribbon-1",18], ["petal-3",20], ["dot-1",9], ["petal-2",24] ]
   }
 };
 /* Торт расми (шамларсиз) ва шамлар турадиган жой: top — юза баландлиги (%), from/to — шамлар оралиғи (%) */
@@ -536,11 +547,11 @@ const MISSING = {
 /* ===== Демо табриклар (база уланмагунча). wishId — тайёр тилак, wish — ўз матни; mark — "heart" ёки "circle" ===== */
 const DEMO = {
   "kamola":    { template:"sham", kind:"invite", occasion:"birthday", lang:"ru",      host:"Камола",  age:25, date:"2026-12-20T19:00:00+05:00", mark:"heart",
-                 venue:"Ресторан «Лаззат»", address:"Шымкент, проспект Тауке хана, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
+                 venue:"Ресторан «Лаззат»", address:"Шымкент, проспект Тауке хана, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[{ src:"assets/demo/friends-1.webp", caption:"Лучшие подруги" }], demo:true },
   "kamola-kk": { template:"sham", kind:"invite", occasion:"birthday", lang:"kk",      host:"Айгерім", age:30, date:"2026-12-20T19:00:00+05:00", mark:"circle",
-                 venue:"«Алтын Орда» мейрамханасы", address:"Шымкент, Тәуке хан даңғылы, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
+                 venue:"«Алтын Орда» мейрамханасы", address:"Шымкент, Тәуке хан даңғылы, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[{ src:"assets/demo/friends-1.webp", caption:"Ең жақын құрбыларым" }], demo:true },
   "kamola-uz": { template:"sham", kind:"invite", occasion:"birthday", lang:"uz-Cyrl", host:"Камола",  age:22, date:"2026-12-20T19:00:00+05:00", mark:"heart",
-                 venue:"«Лаззат» ресторани", address:"Шымкент, Тауке хан шоҳ кўчаси, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[], demo:true },
+                 venue:"«Лаззат» ресторани", address:"Шымкент, Тауке хан шоҳ кўчаси, 45", map:"https://2gis.kz/shymkent/search/" + encodeURIComponent("Тауке хана 45"), photos:[{ src:"assets/demo/friends-1.webp", caption:"Энг яқин дугоналарим" }], demo:true },
   "aziza":     { template:"gul", occasion:"birthday", lang:"ru",      to:"Азиза", from:"Мадина", date:"2026-12-20", mark:"heart",  wishId:"b3", path:["p2","p3","p4","p5"], age:20, balloons:"pink" },
   "aziza-kk":  { template:"gul", occasion:"birthday", lang:"kk",      to:"Әзиза", from:"Айгерім", date:"2026-12-20", mark:"circle", wishId:"b4", path:["p1","p3","p5","p6"], age:35, balloons:"blue" },
   "aziza-uz":  { template:"gul", occasion:"birthday", lang:"uz-Cyrl", to:"Азиза", from:"Нигора",  date:"2026-12-20", mark:"heart",  wishId:"b6", path:["p1","p2","p3"], age:22, balloons:"pink" },
@@ -582,7 +593,8 @@ function buildScene(){
   (theme.stars || []).forEach((s, k) => html.push(`<img class="star" src="${theme.dir}star-${s.i}.webp" alt="" style="--x:${s.x};--y:${s.y};--s:${s.s};--d:${s.d}s;--delay:${(-k * .7).toFixed(1)}s">`));
   if (!calm) (theme.fall || []).forEach(([f, size], k) => html.push(`<img class="fall" src="${theme.dir}${f}.webp" alt="" style="--x:${(3 + (k * 37) % 92)}%;--s:${size}px;--d:${(13 + (k * 7) % 9)}s;--delay:${(-k * 1.6).toFixed(1)}s;--dx:${(k % 2 ? 1 : -1) * (24 + (k * 13) % 30)}px">`));
   if (!calm && theme.petals) for (let k = 0; k < 14; k++) html.push(`<i class="petal" style="--x:${(3 + (k * 37) % 92)}%;--s:${10 + (k * 5) % 9}px;--c:${theme.petals[k % theme.petals.length]};--d:${(14 + (k * 7) % 10)}s;--delay:${(-k * 1.7).toFixed(1)}s;--dx:${(k % 2 ? 1 : -1) * (24 + (k * 13) % 30)}px"></i>`);
-  if (theme.branches) html.push(`<span class="branch l" style="--d:6s"><img src="${theme.dir}branch.webp" alt=""></span><span class="branch r" style="--d:7.5s"><img src="${theme.dir}branch.webp" alt=""></span>`);
+  if (theme.branches){ const f = theme.dir + (theme.branches === true ? "branch.webp" : theme.branches);
+    html.push(`<span class="branch l" style="--d:6s"><img src="${f}" alt=""></span><span class="branch r" style="--d:7.5s"><img src="${f}" alt=""></span>`); }
   box.innerHTML = html.join("");
 }
 
@@ -630,6 +642,7 @@ function render(res){
   $("#heroArt").src = theme.dir + theme.hero.art;
   $("#heroArt").classList.add(theme.hero.cls);
   if (theme.hero.front) $("#front").src = theme.dir + theme.hero.front; else $("#front").remove();
+  if (theme.hero.flames) heroFlames(theme.hero.flames);
 
   if (data.kind === "invite") renderInvite(); else renderGreeting();
 
@@ -640,6 +653,14 @@ function render(res){
   $("#main").hidden = false;
   $("#cover").hidden = false;
   revealOnScroll();
+}
+
+/* Расмдаги шамларга жонли олов: расм ва олов битта ўрамда, бирга пайдо бўлади */
+function heroFlames(list){
+  const img = $("#heroArt"), w = document.createElement("div");
+  w.className = "hwrap rv"; w.style.setProperty("--i", 3); img.classList.remove("rv");
+  img.before(w); w.append(img);
+  list.forEach(([x, y]) => w.insertAdjacentHTML("beforeend", `<span class="hflame" style="--x:${x}%;--y:${y}%;--f:${(.13 + Math.random() * .08).toFixed(2)}s"><span class="fl"><span class="flame"></span></span></span>`));
 }
 
 /* ===== Табрик ===== */
@@ -728,7 +749,8 @@ function renderPhotos(I){
   if (!list.length && !data.demo) return;
   $("#photosBlock").hidden = false;
   $("#photosLabel").textContent = I.photos;
-  const items = list.length ? list : [{ cap: I.photoHint }, { cap: "" }, { cap: "" }];
+  const items = list.slice();
+  if (data.demo) while (items.length < 3) items.push({ cap: items.some(x => !x.src) ? "" : I.photoHint });
   items.forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "polaroid";
     b.style.setProperty("--r", rot[k] + "deg"); b.style.setProperty("--k", k);
