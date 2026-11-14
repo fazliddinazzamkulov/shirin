@@ -317,6 +317,7 @@ dialog::backdrop{background:rgba(30,16,41,.55)}
         <p id="sheetDesc"></p>
         <span class="free" id="sheetFree"></span>
         <button class="btn btn-primary soon" data-t="choose"></button>
+        <a class="btn btn-soft" id="sheetDemo" data-t="demo" hidden></a>
       </div>
     </div>
   </div>
@@ -336,7 +337,7 @@ const TICKS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 /* ---------- Шаблонлар: ҳаммаси бепул. cover — муқова расми, w — асосий сўз ранги, n — исм ранги ---------- */
 const TEMPLATES = [
-  {id:"saroy",  kind:"greeting", cover:"assets/covers/saroy.webp",  w:"#C9407A", n:"#6D28D9", names:"Мадина"},  // сказочный замок
+  {id:"saroy",  kind:"greeting", cover:"assets/covers/saroy.webp",  w:"#C9407A", n:"#6D28D9", names:"Мадина", demo:true},  // сказочный замок
   {id:"yasmin", kind:"greeting", cover:"assets/covers/yasmin.webp", w:"#A8771C", n:"#3E7A4E", names:"Азиза"},   // жасмин
   {id:"sham",   kind:"invite",   cover:"assets/covers/sham.webp",   w:"#B4410F", n:"#7C3AED", names:"Камола", date:"2026-12-20T19:00:00+05:00"} // свечи
 ];
@@ -356,7 +357,7 @@ const UI = {
   faq:[["Это правда бесплатно?","Да, полностью."],
        ["Можно изменить текст после отправки?","Да, в любое время. Ссылка останется прежней."],
        ["Сколько работает ссылка?","Ещё 30 дней после даты праздника."]],
-  terms:"Условия использования", privacy:"Политика конфиденциальности", contact:"Контакты", choose:"Выбрать этот шаблон", free:"Бесплатно",
+  terms:"Условия использования", privacy:"Политика конфиденциальности", contact:"Контакты", choose:"Выбрать этот шаблон", demo:"Посмотреть пример", free:"Бесплатно",
   contactText:"Есть вопросы? Напишите в WhatsApp.",
   soon:"Создание поздравлений откроем совсем скоро",
   word:{invite:"Приглашение", greeting:"Поздравление"},
@@ -377,7 +378,7 @@ const UI = {
   faq:[["Шынымен тегін бе?","Иә, толықтай."],
        ["Жібергеннен кейін мәтінді өзгертуге бола ма?","Иә, кез келген уақытта. Сілтеме өзгермейді."],
        ["Сілтеме қанша уақыт жұмыс істейді?","Мереке күнінен кейін тағы 30 күн."]],
-  terms:"Пайдалану шарттары", privacy:"Құпиялылық саясаты", contact:"Байланыс", choose:"Осы үлгіні таңдау", free:"Тегін",
+  terms:"Пайдалану шарттары", privacy:"Құпиялылық саясаты", contact:"Байланыс", choose:"Осы үлгіні таңдау", demo:"Мысалды көру", free:"Тегін",
   contactText:"Сұрағыңыз болса, WhatsApp-қа жазыңыз.",
   soon:"Құттықтау жасауды жақында ашамыз",
   word:{invite:"Шақыру", greeting:"Құттықтау"},
@@ -398,7 +399,7 @@ const UI = {
   faq:[["Ростдан ҳам бепулми?","Ҳа, бутунлай."],
        ["Юборгандан кейин матнни ўзгартирса бўладими?","Ҳа, истаган вақтда. Ҳавола ўзгармайди."],
        ["Ҳавола қанча вақт ишлайди?","Байрам кунидан кейин яна 30 кун."]],
-  terms:"Фойдаланиш шартлари", privacy:"Махфийлик сиёсати", contact:"Алоқа", choose:"Шу шаблонни танлаш", free:"Бепул",
+  terms:"Фойдаланиш шартлари", privacy:"Махфийлик сиёсати", contact:"Алоқа", choose:"Шу шаблонни танлаш", demo:"Намунани кўриш", free:"Бепул",
   contactText:"Савол бўлса, WhatsApp'га ёзинг.",
   soon:"Табрик яратишни тез орада очамиз",
   word:{invite:"Таклифнома", greeting:"Табрик"},
@@ -501,6 +502,8 @@ function fillSheet(t){
   $("#sheetSign").textContent = tname(t.id);
   $("#sheetDesc").textContent = d.desc[t.id];
   $("#sheetFree").textContent = d.free;
+  $("#sheetDemo").hidden = !t.demo;   // жонли намунаси тайёр шаблонлар
+  $("#sheetDemo").href = "card.html?s=" + ({ru:"madina", kk:"madina-kk", "uz-Cyrl":"madina-uz"}[lang]);
   tickCountdowns();
 }
 
