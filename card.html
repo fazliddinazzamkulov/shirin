@@ -20,7 +20,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&text=0123456789&display=swap">
 <style>
 /* Shirin: табрик саҳифаси. Битта саҳифа, кўриниши шаблон мавзусидан (THEMES) олинади. Биринчи мавзу — Saroy (қаср). */
 :root{
@@ -135,7 +134,7 @@ body.go .hero .rv{opacity:1;transform:none;transition:opacity 1s ease,transform 
 .bubble span{display:block;margin-top:2px;font-size:16px;line-height:1.45;color:var(--muted)}
 
 /* ---------- Торт ва шамлар ---------- */
-.cake-zone{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:96px 0 20px}
+.cake-zone{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:160px 0 20px}
 .cake{position:relative;width:min(78%,300px);--wind:0}
 .cake-art svg,.cake-art img{display:block;width:100%;height:auto}
 .candles{position:absolute;inset:0;pointer-events:none}
@@ -160,9 +159,8 @@ body.go .hero .rv{opacity:1;transform:none;transition:opacity 1s ease,transform 
 .cake-note{margin:10px 0 0;font-size:14px;color:var(--muted);max-width:30ch}
 
 /* Рақамли шарлар: шамлар ўчгач пастдан сузиб чиқади */
-.balloons{position:absolute;left:0;right:0;top:-84px;display:flex;justify-content:center;pointer-events:none;z-index:2}
-.balloon{width:min(30vw,128px);margin:0 -10px;transform:translateY(80vh);opacity:0}
-.balloon svg{display:block;width:100%;height:auto;overflow:visible}
+.balloons{position:absolute;left:0;right:0;top:-24px;display:flex;justify-content:center;pointer-events:none;z-index:2}
+.balloon{height:min(46vw,200px);width:auto;max-width:none;margin:0 -4px;transform:translateY(80vh);opacity:0}
 .balloons.up .balloon{animation:rise 2.6s cubic-bezier(.2,.8,.25,1) forwards,bobb 4s ease-in-out 2.6s infinite;animation-delay:calc(var(--k) * .25s),calc(2.6s + var(--k) * .25s)}
 @keyframes rise{to{transform:translateY(0) rotate(var(--r));opacity:1}}
 @keyframes bobb{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(calc(var(--r) * -1))}}
@@ -326,28 +324,11 @@ const THEMES = {
     ]
   }
 };
-/* Торт: акварел расм тайёр бўлгунча SVG. top — шамлар турадиган юза баландлиги (%), from/to — шамлар оралиғи (%) */
-const CAKE_SVG = `<svg viewBox="0 0 300 230" aria-hidden="true">
-  <ellipse cx="150" cy="212" rx="138" ry="14" fill="#fff" opacity=".85"/><ellipse cx="150" cy="210" rx="118" ry="9" fill="#EAD7F2"/>
-  <rect x="38" y="118" width="224" height="90" rx="16" fill="#F9C6DA"/>
-  <path d="M38 134c0-9 7-16 16-16h192c9 0 16 7 16 16v6c-8 0-8 14-16 14s-8-12-16-12-8 18-16 18-8-16-16-16-8 12-16 12-8-14-16-14-8 20-16 20-8-18-16-18-8 12-16 12-8-10-16-10-8 16-16 16-8-14-16-14-8 8-16 8-8-12-16-12z" fill="#FFF7FB"/>
-  ${[60,92,124,156,188,220,244].map((x,i)=>`<circle cx="${x}" cy="${178+(i%2)*10}" r="4" fill="#fff" opacity=".9"/>`).join("")}
-  <rect x="76" y="58" width="148" height="66" rx="13" fill="#E3CFFA"/>
-  <path d="M76 71c0-7 6-13 13-13h122c7 0 13 6 13 13v4c-6 0-6 11-12 11s-6-9-12-9-6 14-12 14-6-12-12-12-6 9-12 9-6-11-12-11-6 15-12 15-6-13-12-13-6 9-12 9-6-8-12-8-6 12-12 12-6-10-12-10z" fill="#FFF7FB"/>
-  ${[96,128,160,192,212].map((x,i)=>`<circle cx="${x}" cy="${104+(i%2)*6}" r="3.2" fill="#F9A8D4"/>`).join("")}
-</svg>`;
-const CAKE_GEOM = { top: 26, from: 32, to: 68 };
+/* Торт расми (шамларсиз) ва шамлар турадиган жой: top — юза баландлиги (%), from/to — шамлар оралиғи (%) */
+const CAKE = { src:"assets/cake/cake.webp", top:7, from:34, to:66 };
 const CANDLE_COLORS = ["#F9A8D4", "#C4B5FD", "#93C5FD", "#FCD34D", "#F9A8D4", "#C4B5FD", "#93C5FD"];
-const BALLOON = { pink:["#FFE4F0","#F9A8D4","#EC4899","#BE185D"], blue:["#E0F2FE","#93C5FD","#3B82F6","#1D4ED8"] };
-function balloonSVG(d, c, k){
-  const id = `bg${k}`;
-  return `<svg viewBox="0 0 120 210" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".9" y2="1">
-    <stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".75" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs>
-    <path d="M60 150c-6 18 8 30 0 58" fill="none" stroke="#B7A9C4" stroke-width="1.6"/>
-    <text x="60" y="148" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,sans-serif" font-weight="700" font-size="170" fill="url(#${id})" stroke="${c[2]}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${d}</text>
-    <text x="57" y="143" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,sans-serif" font-weight="700" font-size="170" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="26 420">${d}</text>
-  </svg>`;
-}
+/* Рақамли шарлар: assets/balloons/<ранг>-<рақам>.webp, ранг — "pink" ёки "blue" */
+const BALLOON_COLORS = ["pink", "blue"];
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-8-5-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 16 12 21 12 21Z"/></svg>';
 const CIRCLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
@@ -577,8 +558,8 @@ function drawPath(){
 
 /* ===== Торт: шамлар, микрофон орқали ўчириш ===== */
 function renderCake(){
-  $("#cakeArt").innerHTML = theme.cake ? `<img src="${theme.dir}${theme.cake}" alt="">` : CAKE_SVG;
-  const g = theme.cakeGeom || CAKE_GEOM;
+  const g = theme.cake || CAKE;
+  $("#cakeArt").innerHTML = `<img src="${g.src}" alt="">`;
   const n = Math.max(1, Math.min(7, parseInt(data.candles, 10) || 3));
   for (let i = 0; i < n; i++){
     const c = document.createElement("button"); c.type = "button"; c.className = "candle"; c.setAttribute("aria-label", L.cake.candle);
@@ -654,8 +635,8 @@ function celebrate(){
   confetti();
   const age = String(parseInt(data.age, 10) || "").slice(0, 3);
   if (age){
-    const col = BALLOON[data.balloons] || BALLOON.pink;
-    $("#balloons").innerHTML = [...age].map((d, k) => `<span class="balloon" style="--k:${k};--r:${k % 2 ? 4 : -4}deg">${balloonSVG(d, col, k)}</span>`).join("");
+    const col = BALLOON_COLORS.includes(data.balloons) ? data.balloons : "pink";
+    $("#balloons").innerHTML = [...age].map((d, k) => `<img class="balloon" src="assets/balloons/${col}-${d}.webp" alt="" style="--k:${k};--r:${k % 2 ? 4 : -4}deg">`).join("");
     requestAnimationFrame(() => $("#balloons").classList.add("up"));
   }
 }
