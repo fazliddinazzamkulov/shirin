@@ -384,6 +384,18 @@ test("admin: settings paused toggles /site", async () => {
   assert.equal((await pb.req("GET", "/api/shirin/site")).data.paused, false);
 });
 
+test("me: an admin with log entries can delete their account; log keeps the entry", async () => {
+  const second = await pb.login("second");
+  const g = await create(alice, { recipient: "Журнал2" });
+  await pb.req("POST", `/api/shirin/admin/greetings/${g.data.id}/hide`, {}, { token: second.token });
+  const d = await pb.req("DELETE", "/api/shirin/me", undefined, { token: second.token });
+  assert.equal(d.status, 204, JSON.stringify(d.data));
+  const log = await pb.req("GET", "/api/shirin/admin/log", undefined, { token: owner.token });
+  const entry = log.data.items.find((x) => x.target === g.data.id && x.action === "greeting.hide");
+  assert.ok(entry);
+  assert.equal(entry.admin, null);
+});
+
 /* Последним: перезапуск с другим списком админов */
 test("admin: removed from allowlist → 404", async () => {
   await pb.stop();

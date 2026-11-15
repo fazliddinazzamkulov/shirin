@@ -22,11 +22,22 @@ shirin.day {
 	import shirin_headers
 
 	route {
-		# 1. Служебное закрыто из интернета: панель PocketBase, код сервера, документы, исходники картинок
+		# 1. Сначала адреса переписываются, и только потом проверяются (иначе /g/pb/… обошёл бы запрет).
+		#    /g/<id> → g.html (адрес в браузере не меняется); её относительные файлы /g/assets/… → /assets/…
+		@greeting path_regexp greeting ^/g/[^/.]+/?$
+		header @greeting X-Robots-Tag "noindex, nofollow"
+		header @greeting Cache-Control "no-store"
+		rewrite @greeting /g.html
+		@gfiles path_regexp gfiles ^/g/(.*)$
+		rewrite @gfiles /{re.gfiles.1}
+		rewrite /admin /admin.html
+		rewrite /admin/ /admin.html
+
+		# 2. Служебное закрыто из интернета: панель PocketBase, код сервера, документы, исходники картинок
 		@private path /_ /_/* /pb/* /deploy/* /docs/* /design/* /tests/* /README.md /.git* /.superpowers*
 		respond @private 404
 
-		# 2. API: к PocketBase пропускаются только пути, которые нужны сайту
+		# 3. API: к PocketBase пропускаются только пути, которые нужны сайту
 		@api_denied {
 			path /api/*
 			not path /api/shirin/* /api/collections/users/auth-methods /api/collections/users/auth-with-oauth2 /api/collections/users/auth-refresh /api/health
@@ -37,18 +48,7 @@ shirin.day {
 		}
 		reverse_proxy /api/* 127.0.0.1:8090
 
-		# 3. Страница поздравления /g/<id> → g.html (адрес в браузере не меняется).
-		#    Её относительные файлы (/g/assets/…, /g/create.html) → /assets/…, /create.html
-		@greeting path_regexp greeting ^/g/[^/.]+/?$
-		header @greeting X-Robots-Tag "noindex, nofollow"
-		header @greeting Cache-Control "no-store"
-		rewrite @greeting /g.html
-		@gfiles path_regexp gfiles ^/g/(.*)$
-		rewrite @gfiles /{re.gfiles.1}
-
 		# 4. Админка и личные страницы — не для поисковиков
-		rewrite /admin /admin.html
-		rewrite /admin/ /admin.html
 		@noindex path /admin.html /my.html /auth.html
 		header @noindex X-Robots-Tag "noindex, nofollow"
 		header @noindex Cache-Control "no-store"

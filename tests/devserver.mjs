@@ -29,6 +29,10 @@ export function startSite({ pbUrl, port = 0 } = {}) {
     const url = new URL(req.url, "http://x");
     let path = decodeURIComponent(url.pathname);
     const common = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
+    // как в Caddyfile: сначала переписать адрес, потом проверять запреты
+    if (/^\/g\/[^/.]+\/?$/.test(path)) path = "/g.html";
+    else if (/^\/g\/(.*)$/.test(path)) path = path.slice(2);
+    if (path === "/admin" || path === "/admin/") path = "/admin.html";
 
     if (path.startsWith("/api/") || path.startsWith("/_/")) {
       if (!pbUrl || !API_ALLOW.some((r) => r.test(path))) { res.writeHead(404, common); return res.end("not found"); }
@@ -40,9 +44,6 @@ export function startSite({ pbUrl, port = 0 } = {}) {
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
     if (BLOCKED.test(path)) { res.writeHead(404, common); return res.end("not found"); }
-    if (/^\/g\/[^/.]+\/?$/.test(path)) path = "/g.html";
-    else if (/^\/g\/(.*)$/.test(path)) path = path.slice(2);
-    if (path === "/admin" || path === "/admin/") path = "/admin.html";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(ROOT, path));
     if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404, common); return res.end("not found"); }

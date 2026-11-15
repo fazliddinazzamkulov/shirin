@@ -52,6 +52,18 @@ test("caddy: private paths are 404 (PocketBase panel, server code, docs, tests, 
   }
 });
 
+test("caddy: private paths can't be reached through /g/… or encoded names", { skip }, async () => {
+  for (const p of ["/g/pb/pb_hooks/main.pb.js", "/g/deploy/install.sh", "/g/README.md", "/g/docs/superpowers/specs/2026-11-15-backend-admin-design.md",
+    "/g/tests/helpers.mjs", "/g/.git/config", "/g/_/index.html", "/%70b/pb_hooks/main.pb.js", "/PB/pb_hooks/main.pb.js", "/g/../pb/pb_hooks/main.pb.js"]) {
+    const r = await get(p);
+    assert.equal(r.status, 404, p);
+  }
+  for (const [m, p] of [["GET", "/g/api/collections/_superusers/records"], ["POST", "/g/api/collections/_superusers/auth-with-password"], ["GET", "/g/api/settings"]]) {
+    const r = await get(p, { method: m, headers: { "Content-Type": "application/json" }, body: m === "POST" ? "{}" : undefined });
+    assert.equal(r.status, 404, `${m} ${p}`);
+  }
+});
+
 test("caddy: API allowlist — needed paths pass, everything else is 404", { skip }, async () => {
   for (const p of ["/api/shirin/site", "/api/collections/users/auth-methods", "/api/health"]) {
     assert.equal((await get(p)).status, 200, p);
