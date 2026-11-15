@@ -84,4 +84,135 @@ function stats(days) {
   };
 }
 
-module.exports = { validate, cleanEvent, fakeId, stats, TEMPLATES, LIMITS };
+/* ---------- Әкімші ---------- */
+
+/* Әкімшілер тізімі тек серверде: SHIRIN_ADMIN_EMAILS (үтір арқылы) */
+function adminEmails() {
+  return String($os.getenv("SHIRIN_ADMIN_EMAILS") || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+function isAdmin(rec) {
+  if (!rec) return false;
+  try { if (rec.collection().name !== "users") return false; } catch (_) { return false; }
+  return rec.verified() && !rec.getBool("blocked") && adminEmails().indexOf(String(rec.email()).toLowerCase()) >= 0;
+}
+
+/* Әкімші емес болса — 404: маршрут бар екені де білінбейді */
+function requireAdmin(e) {
+  if (!isAdmin(e.auth)) throw new NotFoundError("not found");
+  return e.auth;
+}
+
+function log(admin, action, target, note) {
+  try {
+    const rec = new Record($app.findCollectionByNameOrId("admin_log"));
+    rec.set("admin", admin ? admin.id : "");
+    rec.set("action", action);
+    rec.set("target", target || "");
+    rec.set("note", String(note || "").slice(0, 200));
+    $app.save(rec);
+  } catch (err) { console.log("shirin: admin_log failed:", err); }
+}
+
+/* ---------- Сайт баптаулары (settings_kv, key = "site") ---------- */
+const SITE_DEFAULT = { paused: false };
+
+function site() {
+  try {
+    const rec = $app.findFirstRecordByData("settings_kv", "key", "site");
+    const v = JSON.parse(rec.getString("value") || "{}");
+    return { paused: v.paused === true };
+  } catch (_) { return Object.assign({}, SITE_DEFAULT); }
+}
+
+function setSite(patch) {
+  const next = Object.assign(site(), { paused: patch.paused === true });
+  let rec;
+  try { rec = $app.findFirstRecordByData("settings_kv", "key", "site"); }
+  catch (_) { rec = new Record($app.findCollectionByNameOrId("settings_kv")); rec.set("key", "site"); }
+  rec.set("value", next);
+  $app.save(rec);
+  return next;
+}
+
+/* ---------- Google кілттері ортадан (env) ---------- */
+function syncGoogle(app) {
+  const id = String($os.getenv("GOOGLE_CLIENT_ID") || "").trim();
+  const secret = String($os.getenv("GOOGLE_CLIENT_SECRET") || "").trim();
+  let users;
+  try { users = app.findCollectionByNameOrId("users"); } catch (_) { return; }
+  const cur = [];
+  const ps = users.oauth2.providers || [];
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    cur.push({ name: p.name, clientId: p.clientId, clientSecret: p.clientSecret, authURL: p.authURL, tokenURL: p.tokenURL, userInfoURL: p.userInfoURL });
+  }
+  const g = cur.filter((p) => p.name === "google")[0];
+  const want = !!(id && secret);
+  if (want && users.oauth2.enabled && cur.length === 1 && g && g.clientId === id && g.clientSecret === secret) return;
+  if (!want && !users.oauth2.enabled && cur.length === 0) return;
+  const providers = want ? [Object.assign({}, g || {}, { name: "google", clientId: id, clientSecret: secret })] : [];
+  unmarshal({ oauth2: { enabled: want, providers: providers } }, users);
+  app.save(users);
+  console.log(want ? "shirin: Google sign-in configured" : "shirin: Google sign-in disabled (GOOGLE_CLIENT_ID/SECRET not set)");
+}
+
+/* ---------- Көмекшілер ---------- */
+const ID_RE = /^[a-z0-9]{10,24}$/;
+const PER_PAGE = 30;
+
+function pageArg(q) { return Math.max(1, Math.min(10000, parseInt(q.page || "1", 10) || 1)); }
+
+/* LIKE үлгісі: %, _ және \ экрандалады */
+function likeArg(s) { return "%" + String(s).replace(/[\\%_]/g, (m) => "\\" + m) + "%"; }
+
+function sqlRows(sql, params) {
+  const rows = arrayOf(new DynamicModel({ id: "", n: 0 }));
+  $app.db().newQuery(sql).bind(params || {}).all(rows);
+  return rows;
+}
+
+function findByIds(collection, ids) {
+  if (!ids.length) return [];
+  const map = {};
+  for (const r of $app.findRecordsByIds(collection, ids)) map[r.id] = r;
+  return ids.map((id) => map[id]).filter(Boolean);
+}
+
+function userOut(u) {
+  if (!u) return null;
+  return {
+    id: u.id, name: u.getString("name"), email: u.email(), blocked: u.getBool("blocked"), admin: isAdmin(u),
+    created: u.getString("created"),
+    greetings: $app.countRecords("greetings", $dbx.hashExp({ author: u.id })),
+  };
+}
+
+function greetingOut(g) {
+  let author = null;
+  const aid = g.getString("author");
+  if (aid) {
+    try { const a = $app.findRecordById("users", aid); author = { id: a.id, name: a.getString("name"), email: a.email(), blocked: a.getBool("blocked") }; } catch (_) {}
+  }
+  return {
+    id: g.id, template: g.getString("template"), recipient: g.getString("recipient"), message: g.getString("message"),
+    sender: g.getString("sender"), hidden: g.getBool("hidden"), created: g.getString("created"), author,
+    reports: $app.countRecords("reports", $dbx.hashExp({ greeting: g.id })),
+    reportsNew: $app.countRecords("reports", $dbx.hashExp({ greeting: g.id, status: "new" })),
+  };
+}
+
+function paged(sqlFrom, params, page) {
+  const total = sqlRows("SELECT '' AS id, COUNT(*) AS n " + sqlFrom, params)[0].n;
+  const ids = sqlRows("SELECT t.id AS id, 0 AS n " + sqlFrom + " ORDER BY t.created DESC LIMIT {:limit} OFFSET {:offset}",
+    Object.assign({}, params, { limit: PER_PAGE, offset: (page - 1) * PER_PAGE })).map((r) => r.id);
+  return { ids, page, totalItems: total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) };
+}
+
+const nowMinus = (ms) => new Date(Date.now() - ms).toISOString().replace("T", " ");
+
+module.exports = {
+  validate, cleanEvent, fakeId, stats, TEMPLATES, LIMITS,
+  adminEmails, isAdmin, requireAdmin, log, site, setSite, syncGoogle,
+  ID_RE, pageArg, likeArg, sqlRows, findByIds, userOut, greetingOut, paged, nowMinus,
+};
