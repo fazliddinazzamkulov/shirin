@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Статусқа сурет — Shirin</title>
+<meta name="description" content="Досыңыздың фотосына әдемі «Туған күніңмен!» жазуын қосып, WhatsApp статусына немесе Instagram сторисіне дайын сурет алыңыз.">
+<link rel="canonical" href="https://shirin.day/status.html">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/shirin.css">
+<style>
+@font-face{font-family:"Shirin Nueva";src:url(assets/fonts/ShirinNueva-Regular.woff2) format("woff2");font-display:block}
+.st .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);align-items:start;padding-block:var(--s5) var(--s6)}
+.st-form{display:flex;flex-direction:column;gap:var(--s3)}
+.st-field{display:flex;flex-direction:column;gap:var(--s1)}
+.st-field > span{font:600 15px/1.3 var(--sans)}
+.st-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:1.5px dashed var(--rose);border-radius:var(--r-card);background:var(--bg-2);font:500 16px/1 var(--sans);color:var(--burgundy);cursor:pointer}
+.st-pick:hover{background:#FBF4EF}
+.st-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.st-pick svg{width:22px;height:22px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:var(--r-pill);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line);align-self:flex-start}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:var(--r-pill);background:none;font:500 15px/1 var(--sans);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#F3E6DE;color:var(--burgundy)}
+.st-zoom{display:flex;align-items:center;gap:var(--s2)}
+.st-zoom input{flex:1;accent-color:var(--burgundy)}
+.st-note{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.st-acts{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.st-acts .btn{flex:1 1 180px}
+.st-prev{position:sticky;top:100px;display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+.st-frame{position:relative;width:min(100%,360px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#F7EDE6,#EADCD2);box-shadow:var(--shadow-2);touch-action:none}
+.st-frame canvas{width:100%;height:100%;display:block;cursor:grab}
+.st-frame canvas:active{cursor:grabbing}
+.st-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s3);text-align:center;color:var(--muted)}
+.st-empty b{font:400 46px/1.1 "Shirin Nueva",var(--serif);color:var(--burgundy)}
+.st-hint{font-size:13px;color:var(--muted)}
+@media (max-width:900px){.st .wrap{grid-template-columns:1fr;gap:var(--s3);padding-block:var(--s3) var(--s5)}.st-prev{position:static;order:-1}.st-frame{width:min(78%,320px)}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(0 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(45 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(90 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(135 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(180 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(225 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(270 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(315 24 24)"/></g><g fill="#E7A4A3"><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(22.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(67.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(112.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(157.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(202.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(247.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(292.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(337.5 24 24)"/></g><circle cx="24" cy="24" r="3.4" fill="#E6C27F" stroke="#FFF8F2" stroke-width=".8"/></svg><span>Shirin</span></a>
+    <span class="tagline">Құттықтау парақшаларын құрастыру сервисі</span>
+    <nav class="nav" aria-label="Негізгі мәзір">
+      <a href="./">Басты бет</a>
+      <a href="./#templates">Туған күн</a>
+    </nav>
+    <a class="hdr-link" href="my.html" data-auth-link hidden aria-label="Кабинет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Кабинет</span></a>
+    <button class="btn btn-google btn-sm hdr-login" type="button" data-login><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>Кіру</button>
+  </div>
+</header>
+
+<main class="st">
+  <div class="wrap">
+    <section class="st-form" aria-labelledby="stTitle">
+      <div>
+        <p class="eyebrow">Статус пен сторис</p>
+        <h1 class="h2" id="stTitle" style="margin-top:var(--s1)">Статусқа арналған сурет</h1>
+        <p class="lead" style="margin-top:var(--s2)">Досыңыздың фотосын таңдаңыз — әдемі «Туған күніңмен!» жазуы өзі қосылады. WhatsApp статусына немесе Instagram сторисіне дайын.</p>
+      </div>
+
+      <label class="st-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/></svg><span id="stPickText">Фото таңдау</span><input type="file" id="photo" accept="image/*"></label>
+
+      <div class="st-field"><span>Жазу тілі</span>
+        <div class="seg" id="stLang" role="group" aria-label="Жазу тілі">
+          <button type="button" data-lang="kk" aria-pressed="true">Қазақша</button>
+          <button type="button" data-lang="ru" aria-pressed="false">Русский</button>
+          <button type="button" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+
+      <div class="st-field"><span>Үлгі</span>
+        <div class="seg" id="stDesign" role="group" aria-label="Үлгі">
+          <button type="button" data-design="full" aria-pressed="true">Толық фото</button>
+          <button type="button" data-design="frame" aria-pressed="false">Ақ жиек</button>
+        </div>
+      </div>
+
+      <div class="st-field"><span>Фотоны үлкейту</span>
+        <div class="st-zoom"><input type="range" id="stZoom" min="1" max="3" step="0.01" value="1" aria-label="Үлкейту" disabled></div>
+        <span class="st-hint">Фотоны саусақпен жылжытып, бетті жазудан шығарыңыз.</span>
+      </div>
+
+      <div class="st-acts">
+        <button class="btn btn-primary" id="stShare" type="button" hidden disabled>Бөлісу</button>
+        <button class="btn btn-ghost" id="stSave" type="button" disabled>Жүктеп алу</button>
+      </div>
+      <p class="st-note">Фото тек сіздің телефоныңызда өңделеді — серверге жүктелмейді және ешкімге көрінбейді.</p>
+    </section>
+
+    <aside class="st-prev" aria-label="Алдын ала көру">
+      <div class="st-frame">
+        <canvas id="stCanvas" width="1080" height="1920" aria-label="Статусқа арналған сурет" data-ready="0"></canvas>
+        <div class="st-empty" id="stEmpty"><b>Туған күніңмен!</b><span>Фото таңдаңыз</span></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <a class="logo sm" href="./" aria-label="Shirin"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(0 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(45 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(90 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(135 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(180 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(225 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(270 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(315 24 24)"/></g><g fill="#E7A4A3"><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(22.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(67.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(112.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(157.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(202.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(247.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(292.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(337.5 24 24)"/></g><circle cx="24" cy="24" r="3.4" fill="#E6C27F" stroke="#FFF8F2" stroke-width=".8"/></svg><span>Shirin</span></a>
+      <p>Туған күнге арналған онлайн құттықтаулар. Ерекше адамдарға — ерекше құттықтау.</p>
+    </div>
+    <nav aria-label="Құжаттар"><a href="privacy.html">Құпиялылық саясаты</a><a href="terms.html">Пайдалану шарттары</a></nav>
+    <small>© 2026 Shirin</small>
+  </div>
+</footer>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-status.js"></script>
+</body>
+</html>

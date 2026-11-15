@@ -104,3 +104,23 @@ test("header (demo without server): «Кіру» explains that sign-in works on 
   assert.deepEqual(real(problems), []);
   await page.close();
 });
+
+test("status photo: pick a photo, switch language and design, get a ready image", async () => {
+  const { page, problems } = await open("/status.html");
+  await page.setInputFiles("#photo", "assets/bordo/gift.webp");
+  await page.waitForSelector("#stCanvas[data-ready='1']");
+  assert.equal(await page.getAttribute("#stCanvas", "data-text"), "Туған күніңмен!");
+  await page.click('#stLang [data-lang="ru"]');
+  await page.waitForFunction(() => document.querySelector("#stCanvas").dataset.text === "С днём рождения!");
+  await page.click('#stLang [data-lang="en"]');
+  await page.waitForFunction(() => document.querySelector("#stCanvas").dataset.text === "Happy Birthday");
+  await page.click('#stDesign [data-design="frame"]');
+  await page.waitForFunction(() => document.querySelector("#stCanvas").dataset.design === "frame");
+  const [w, h] = await page.evaluate(() => [document.querySelector("#stCanvas").width, document.querySelector("#stCanvas").height]);
+  assert.deepEqual([w, h], [1080, 1920]);
+  const dl = page.waitForEvent("download");
+  await page.click("#stSave");
+  assert.match((await dl).suggestedFilename(), /\.jpg$/);
+  assert.deepEqual(real(problems), []);
+  await page.close();
+});
