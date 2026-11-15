@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сізге арнайы құттықтау келді! — Shirin</title>
+<!-- Жеке құттықтаулар іздеу жүйелерінде көрсетілмейді -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Сізге арнайы туған күн құттықтауы. Ашып көріңіз!">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="kk_KZ">
+<meta property="og:site_name" content="Shirin">
+<meta property="og:title" content="Сізге арнайы құттықтау келді!">
+<meta property="og:description" content="Туған күн құттықтауын ашып көріңіз.">
+<meta property="og:image" content="https://shirin.day/assets/img/og-greeting.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/shirin.css">
+<link rel="stylesheet" href="assets/css/card.css">
+<style>
+body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,var(--bg) 60%)}
+.stage{position:relative;min-height:100svh;display:grid;place-items:center;padding:max(32px,env(safe-area-inset-top)) var(--gutter) max(32px,env(safe-area-inset-bottom));overflow:hidden}
+.brand{position:absolute;top:max(20px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center}
+
+/* ---------- Бастапқы күй: конверт ---------- */
+.intro{display:flex;flex-direction:column;align-items:center;gap:var(--s4);text-align:center;transition:opacity .45s ease,transform .45s ease}
+.intro-title{margin:0;font:italic 600 clamp(32px,7vw,52px)/1.1 var(--serif);color:#3B2A27;text-wrap:balance;max-width:14ch}
+.intro.gone{opacity:0;transform:translateY(-12px);pointer-events:none}
+
+.env{position:relative;width:min(84vw,420px);aspect-ratio:1.5;perspective:1400px;margin-top:var(--s2)}
+.env::after{content:"";position:absolute;left:8%;right:8%;bottom:-7%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(73,58,53,.18),rgba(73,58,53,0));z-index:0}
+.env-back{position:absolute;inset:0;z-index:1;border-radius:8px;background:linear-gradient(170deg,#EFE3D5,#E6D7C6)}
+/* Открытка конверттің ішінде: тек төменгі жағы кесіледі, жоғары қарай шыға алады */
+.env-slot{position:absolute;inset:0;z-index:2;clip-path:inset(-300% 0 0 0)}
+.env-card{position:absolute;left:7%;right:7%;top:5%;transition:transform .8s cubic-bezier(.2,.75,.25,1)}
+.env-card .gcard{box-shadow:0 10px 30px -18px rgba(73,58,53,.5)}
+.pocket{position:absolute;inset:0;z-index:3;filter:drop-shadow(0 -1px 0 rgba(182,154,105,.75))}
+.pocket i{position:absolute;inset:0;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#FCF7EF 0%,#F4EBDF 100%);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:100%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d;filter:drop-shadow(0 1.5px 0 rgba(182,154,105,.9))}
+.flap i{position:absolute;inset:0;background:linear-gradient(180deg,#F7EFE3 0%,#EFE3D2 100%);clip-path:polygon(0 0,100% 0,50% 58%);border-radius:8px 8px 0 0}
+.seal{position:absolute;left:50%;top:56%;z-index:5;width:24%;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;animation:breathe 2.8s ease-in-out infinite}
+.seal img{width:100%;filter:drop-shadow(0 4px 6px rgba(105,33,38,.25))}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.04)}}
+
+/* Ашылу ретi */
+.env.open .seal{animation:sealOff .45s ease forwards}
+@keyframes sealOff{30%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-30%) scale(.9);opacity:0}}
+.env.open .flap{animation:flapOpen .8s cubic-bezier(.4,0,.2,1) .25s forwards}
+@keyframes flapOpen{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+.env.rise .env-card{transform:translateY(-74%)}
+
+/* ---------- Соңғы күй: құттықтау ---------- */
+.final{display:flex;flex-direction:column;align-items:center;gap:var(--s4);width:100%;padding-top:var(--s5)}
+.final .card-holder{width:min(100%,460px);opacity:0;transform:translateY(28px) scale(.95);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
+.final.show .card-holder{opacity:1;transform:none}
+.final .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);opacity:0;transition:opacity .6s ease .5s}
+.final.show .actions{opacity:1}
+.final .small{display:flex;flex-direction:column;align-items:center;gap:var(--s1);opacity:0;transition:opacity .6s ease .7s}
+.final.show .small{opacity:1}
+.report{border:0;background:none;padding:8px;font:400 13.5px/1 var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Нәзік декор: бір рет жайлап түседі */
+.fall{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.fall img,.fall i{position:absolute;top:-40px;left:var(--x);width:var(--s);opacity:0;animation:drop var(--d) cubic-bezier(.3,.1,.4,1) var(--delay) 1 forwards}
+.fall i{height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 35%,#F4E2B5,#C29E63)}
+@keyframes drop{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%{opacity:.95}50%{transform:translate3d(var(--dx),50vh,0) rotate(160deg)}90%{opacity:.9}100%{opacity:0;transform:translate3d(calc(var(--dx) * -.4),104vh,0) rotate(320deg)}}
+
+/* Табылмады / қате */
+.state{display:flex;flex-direction:column;align-items:center;gap:var(--s2);text-align:center;max-width:30rem}
+.state h1{margin:0;font:italic 600 clamp(30px,6vw,44px)/1.1 var(--serif);color:#3B2A27}
+.state p{margin:0 0 var(--s2);color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){.seal{animation:none}.fall{display:none}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <a class="logo sm brand" href="./" aria-label="Shirin"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a>
+
+  <section class="intro" id="intro" hidden>
+    <h1 class="intro-title">Сізге арнайы құттықтау келді!</h1>
+    <div class="env" id="env">
+      <div class="env-back"></div>
+      <div class="env-slot"><div class="env-card" id="envCard"></div></div>
+      <div class="pocket"><i></i></div>
+      <div class="flap"><i></i></div>
+      <button class="seal" id="seal" type="button" aria-label="Құттықтауды ашу"><img src="assets/peony/seal.webp" alt=""></button>
+    </div>
+    <button class="btn btn-primary" id="openBtn" type="button">Құттықтауды ашу</button>
+  </section>
+
+  <section class="final" id="final" hidden aria-live="polite">
+    <div class="card-holder" id="card"></div>
+    <div class="actions">
+      <a class="btn btn-primary" href="create.html" id="makeOwn">Өз құттықтауыңызды жасаңыз</a>
+      <button class="btn btn-ghost" id="musicBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Әуенді қосу</span></button>
+    </div>
+    <div class="small"><button class="report" id="reportBtn" type="button" hidden>Шағымдану</button></div>
+  </section>
+
+  <section class="state" id="state" hidden>
+    <h1 id="stateTitle"></h1>
+    <p id="stateText"></p>
+    <a class="btn btn-primary" href="./" id="stateBtn">Басты бетке</a>
+  </section>
+</main>
+<div class="fall" id="fall" aria-hidden="true"></div>
+<audio id="music" preload="none" loop src="assets/music/ever-after-waltz.mp3"></audio>
+
+<script src="assets/js/templates.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let data = null, opened = false;
+
+  function showState(title, text, retry){
+    $("#intro").hidden = true; $("#final").hidden = true; $("#state").hidden = false;
+    $("#stateTitle").textContent = title; $("#stateText").textContent = text;
+    if (retry){ $("#stateBtn").textContent = "Қайталау"; $("#stateBtn").href = location.href; }
+  }
+
+  function petals(){
+    if (calm) return;
+    const gold = ["golden", "burgundy"].includes(data.template), box = $("#fall"), html = [];
+    for (let k = 0; k < 9; k++){
+      const st = `--x:${6 + (k * 37) % 88}%;--s:${gold ? 6 + k % 4 * 2 : 18 + (k * 7) % 12}px;--d:${9 + (k * 3) % 5}s;--delay:${(k * .55).toFixed(2)}s;--dx:${(k % 2 ? 1 : -1) * (20 + (k * 11) % 26)}px`;
+      html.push(gold ? `<i style="${st}"></i>` : `<img src="assets/peony/petal-${1 + k % 6}.webp" alt="" style="${st}">`);
+    }
+    box.innerHTML = html.join("");
+  }
+
+  function reveal(){
+    $("#intro").classList.add("gone");
+    setTimeout(() => {
+      $("#intro").hidden = true; $("#final").hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => $("#final").classList.add("show")));
+      petals();
+      $("#makeOwn").focus({ preventScroll:true });
+    }, calm ? 0 : 420);
+  }
+
+  function open(){
+    if (opened || !data) return; opened = true;
+    $("#openBtn").disabled = true;
+    if (calm) return reveal();
+    const env = $("#env");
+    env.classList.add("open");                                  // мөр → қақпақ
+    setTimeout(() => env.classList.add("rise"), 950);           // открытка көтеріледі
+    setTimeout(reveal, 1850);                                   // толық құттықтау
+  }
+  $("#openBtn").addEventListener("click", open);
+  $("#seal").addEventListener("click", open);
+
+  /* Әуен: тек түймені басқанда */
+  const audio = $("#music");
+  $("#musicBtn").addEventListener("click", () => {
+    const b = $("#musicBtn"), on = b.getAttribute("aria-pressed") !== "true";
+    if (on){ audio.play().then(() => { b.setAttribute("aria-pressed", "true"); b.querySelector("span").textContent = "Әуенді өшіру"; }).catch(() => SHIRIN.toast("Әуенді қосу мүмкін болмады")); }
+    else { audio.pause(); b.setAttribute("aria-pressed", "false"); b.querySelector("span").textContent = "Әуенді қосу"; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !audio.paused){ audio.pause(); $("#musicBtn").setAttribute("aria-pressed", "false"); $("#musicBtn").querySelector("span").textContent = "Әуенді қосу"; } });
+
+  /* Шағым: сервер режимінде ғана (әкімші қарайды) */
+  function setupReport(id){
+    if (!SHIRIN.API || !id) return;
+    const b = $("#reportBtn"); b.hidden = false;
+    b.addEventListener("click", async () => {
+      if (!confirm("Бұл құттықтау туралы әкімшіге шағым жібересіз бе?")) return;
+      try {
+        const r = await fetch(`${SHIRIN.API}/reports`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ greeting:id }) });
+        SHIRIN.toast(r.ok ? "Рақмет! Шағым жіберілді." : "Жіберу мүмкін болмады. Кейінірек қайталаңыз.");
+        if (r.ok) b.hidden = true;
+      } catch(e){ SHIRIN.toast("Жіберу мүмкін болмады. Кейінірек қайталаңыз."); }
+    });
+  }
+
+  $("#openBtn").disabled = true;
+  SHIRIN.loadGreeting().then(res => {
+    if (res.state === "missing") return showState("Құттықтау табылмады", "Сілтемені тексеріңіз немесе жіберген адамнан қайта сұраңыз.");
+    if (res.state !== "ok") return showState("Құттықтауды жүктеу мүмкін болмады", "Интернетті тексеріп, қайталап көріңіз.", true);
+    data = res.data;
+    renderCard($("#envCard"), data.template, data, { thumb:true });
+    renderCard($("#card"), data.template, data);
+    $("#intro").hidden = false; $("#openBtn").disabled = false;
+    const m = location.pathname.match(/\/g\/([a-z0-9]{10,24})\/?$/);
+    setupReport((m && m[1]) || new URLSearchParams(location.search).get("id"));
+    SHIRIN.track("greeting_view", { template: data.template });
+  });
+})();
+</script>
+</body>
+</html>
