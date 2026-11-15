@@ -159,6 +159,7 @@ textarea.input{min-height:168px;resize:vertical}
           <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3Z"/><path d="M9.2 8.2c-.4 2.6 3.9 6.9 6.6 6.6l.7-1.6-1.9-.9-.8.8c-1-.4-2.5-1.9-2.9-2.9l.8-.8-.9-1.9Z"/></svg>
             WhatsApp арқылы жіберу</a>
+          <button class="btn btn-ghost" id="storyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8.5 16.5c.9-1.6 2.1-2.4 3.5-2.4s2.6.8 3.5 2.4"/></svg>Статусқа арналған сурет</button>
           <div class="row">
             <button class="btn btn-ghost" id="nativeBtn" type="button" hidden>Бөлісу</button>
             <a class="btn btn-ghost" id="openBtn" target="_blank" rel="noopener">Ашып көру</a>
@@ -188,6 +189,7 @@ textarea.input{min-height:168px;resize:vertical}
 
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/story.js"></script>
 <script>
 (function(){
   "use strict";
@@ -291,6 +293,7 @@ textarea.input{min-height:168px;resize:vertical}
     SHIRIN.toast("Сілтеме көшірілді"); SHIRIN.track("share_click", { template: tpl, channel: "copy" });
   });
   $("#waBtn").addEventListener("click", () => SHIRIN.track("share_click", { template: tpl, channel: "whatsapp" }));
+  $("#storyBtn").addEventListener("click", () => { const v = SHIRIN.validate(current()); if (v.ok) SHIRIN_STORY.open(v.data); });
   $("#nativeBtn").addEventListener("click", async () => {
     SHIRIN.track("share_click", { template: tpl, channel: "native" });
     try { await navigator.share({ title: "Туған күн құттықтауы", text: "Сізге арнайы туған күн құттықтауы бар!", url: $("#shareUrl").value }); }

@@ -103,6 +103,7 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
     <div class="card-holder" id="card"></div>
     <div class="actions">
       <a class="btn btn-primary" href="create.html" id="makeOwn">Өз құттықтауыңызды жасаңыз</a>
+      <button class="btn btn-ghost" id="storyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8.5 16.5c.9-1.6 2.1-2.4 3.5-2.4s2.6.8 3.5 2.4"/></svg><span>Статусқа қою</span></button>
       <button class="btn btn-ghost" id="musicBtn" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Әуенді қосу</span></button>
@@ -121,6 +122,7 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
 
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/story.js"></script>
 <script>
 (function(){
   "use strict";
@@ -164,6 +166,7 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
     setTimeout(reveal, 1850);                                   // толық құттықтау
   }
   $("#openBtn").addEventListener("click", open);
+  $("#storyBtn").addEventListener("click", () => data && SHIRIN_STORY.open(data));
   $("#seal").addEventListener("click", open);
 
   /* Әуен: тек түймені басқанда */
