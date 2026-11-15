@@ -1,0 +1,22 @@
+# SHIRIN — PocketBase systemd қызметі
+# Орнату: sudo cp shirin-pb.service /etc/systemd/system/ && sudo systemctl enable --now shirin-pb
+[Unit]
+Description=Shirin PocketBase
+After=network.target
+
+[Service]
+Type=simple
+User=shirin
+Group=shirin
+WorkingDirectory=/srv/shirin
+ExecStart=/srv/shirin/pocketbase serve --http=127.0.0.1:8090 --dir=/srv/shirin/pb_data --hooksDir=/srv/shirin/site/pb/pb_hooks --migrationsDir=/srv/shirin/site/pb/pb_migrations
+Restart=always
+RestartSec=5
+LimitNOFILE=4096
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/shirin/pb_data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

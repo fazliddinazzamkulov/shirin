@@ -2,6 +2,8 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
+<!-- shirin.day/g/<id>: файлдар түбірден жүктелуі үшін -->
+<script>if (/\/g\/[a-z0-9]{10,24}\/?$/.test(location.pathname)) document.write('<base href="/">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Сізге арнайы құттықтау келді! — Shirin</title>
 <!-- Жеке құттықтаулар іздеу жүйелерінде көрсетілмейді -->
@@ -195,9 +197,11 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
     renderCard($("#envCard"), data.template, data, { thumb:true });
     renderCard($("#card"), data.template, data);
     $("#intro").hidden = false; $("#openBtn").disabled = false;
-    const m = location.pathname.match(/\/g\/([a-z0-9]{10,24})\/?$/);
-    setupReport((m && m[1]) || new URLSearchParams(location.search).get("id"));
-    SHIRIN.track("greeting_view", { template: data.template });
+    const m = location.pathname.match(/\/g\/([a-z0-9]{10,24})\/?$/), qs = new URLSearchParams(location.search);
+    const id = (m && m[1]) || qs.get("id");
+    setupReport(id);
+    // ?p=1 — автордың өзі «Ашып көру» арқылы ашқаны: алушының ашқаны ретінде есептелмейді
+    SHIRIN.track("greeting_view", { template: data.template, greeting: id || "", place: qs.get("p") === "1" ? "preview" : "" });
   });
 })();
 </script>

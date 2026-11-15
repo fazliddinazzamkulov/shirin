@@ -276,7 +276,8 @@ textarea.input{min-height:168px;resize:vertical}
   /* Бөлісу */
   function showDone(url){
     form.hidden = true; $("#done").hidden = false;
-    $("#shareUrl").value = url; $("#openBtn").href = url;
+    $("#shareUrl").value = url;
+    const pv = new URL(url); pv.searchParams.set("p", "1"); $("#openBtn").href = pv.href;   // автордың алдын ала көруі
     const text = `Сізге арнайы туған күн құттықтауы бар! Ашып көріңіз: ${url}`;
     $("#waBtn").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     $("#nativeBtn").hidden = !navigator.share;

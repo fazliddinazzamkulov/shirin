@@ -1,0 +1,50 @@
+# SHIRIN — Caddy (HTTPS автоматты түрде, Let's Encrypt)
+# Орнату: /etc/caddy/Caddyfile, сайт файлдары /srv/shirin/site, PocketBase 127.0.0.1:8090
+
+shirin.day {
+	encode zstd gzip
+	root * /srv/shirin/site
+
+	# API және әкімші панелі → PocketBase
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+	handle /_/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+
+	# Құттықтау беті: /g/<id> → g.html (мекенжай өзгермейді)
+	handle /g/* {
+		header X-Robots-Tag "noindex, nofollow"
+		header Cache-Control "no-store"
+		rewrite * /g.html
+		file_server
+	}
+
+	# Сервер файлдары сыртқа берілмейді
+	@private path /pb/* /deploy/* /README.md /.git/*
+	respond @private 404
+
+	handle {
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=604800"
+}
+
+www.shirin.day {
+	redir https://shirin.day{uri} permanent
+}
+
+shirin.kz, www.shirin.kz {
+	redir https://shirin.day{uri} permanent
+}

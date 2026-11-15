@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /g/
+Disallow: /g.html
+Disallow: /card.html
+Disallow: /api/
+Disallow: /_/
+
+Sitemap: https://shirin.day/sitemap.xml

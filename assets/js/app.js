@@ -95,7 +95,7 @@
   function track(name, props){
     if (!EVENTS.includes(name)) return;
     const p = props || {};
-    const ev = { name, template: p.template || "", channel: p.channel || "", place: p.place || "", sid: sid() };
+    const ev = { name, template: p.template || "", channel: p.channel || "", place: p.place || "", greeting: p.greeting || "", sid: sid() };
     if (!API){ if (/[?&]debug=1/.test(location.search)) console.info("[shirin] event", ev); return; }
     const body = JSON.stringify(ev);
     try { if (navigator.sendBeacon && navigator.sendBeacon(`${API}/events`, new Blob([body], { type:"application/json" }))) return; } catch(e){}
