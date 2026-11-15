@@ -74,13 +74,18 @@
     if (res.state === "missing") return showState("Құттықтау табылмады", "Сілтемені тексеріңіз немесе жіберген адамнан қайта сұраңыз.");
     if (res.state !== "ok") return showState("Құттықтауды жүктеу мүмкін болмады", "Интернетті тексеріп, қайталап көріңіз.", true);
     data = res.data;
-    renderCard($("#envCard"), data.template, data, { thumb:true });
-    renderCard($("#card"), data.template, data);
-    $("#intro").hidden = false; $("#openBtn").disabled = false;
     const m = location.pathname.match(/\/g\/([a-z0-9]{10,24})\/?$/), qs = new URLSearchParams(location.search);
     const id = (m && m[1]) || qs.get("id");
     setupReport(id);
     // ?p=1 — автордың өзі «Ашып көру» арқылы ашқаны: алушының ашқаны ретінде есептелмейді
     SHIRIN.track("greeting_view", { template: data.template, greeting: id || "", place: qs.get("p") === "1" ? "preview" : "" });
+    // «Бордо пион» — сторис түрінде (assets/js/bordo.js)
+    if (data.template === "bordo" && window.SHIRIN_BORDO){
+      SHIRIN_BORDO.start(data, { onReport: $("#reportBtn").hidden ? null : () => $("#reportBtn").click() });
+      return;
+    }
+    renderCard($("#envCard"), data.template, data, { thumb:true });
+    renderCard($("#card"), data.template, data);
+    $("#intro").hidden = false; $("#openBtn").disabled = false;
   });
 })();

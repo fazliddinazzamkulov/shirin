@@ -154,7 +154,7 @@
       }
     }
   };
-  const DEFAULT_FOR = { peony:"peony", botanical:"peony", landscape:"peony", burgundy:"burgundy", champagne:"burgundy", golden:"golden" };
+  const DEFAULT_FOR = { bordo:"burgundy", peony:"peony", botanical:"peony", landscape:"peony", burgundy:"burgundy", champagne:"burgundy", golden:"golden" };
 
   async function render(designId, d){
     await fonts();

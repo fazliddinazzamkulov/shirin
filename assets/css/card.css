@@ -62,3 +62,9 @@
 
 /* Генерацияланған фон суреті келгенде: декор қолмен салынбайды */
 .gcard.has-img .gc-decor > :not(.keep){display:none}
+
+/* ---------- Бордо пион (жаңа, сторис түріндегі құттықтау) ---------- */
+.tpl-bordo{--gc-bg:radial-gradient(120% 80% at 50% 38%,#9A3540 0%,#7A2329 52%,#561419 100%);--gc-ink:#F6E7DA;--gc-name:#FFF4E8;--gc-kicker:#E6C78F;--gc-rule:#C9A46A;--gc-pad:21cqw 13cqw 24cqw}
+.tpl-bordo .d1{left:-7%;bottom:-6%;width:62%}
+.tpl-bordo .d2{right:-7%;top:-7cqw;width:54%;transform:rotate(180deg)}
+.tpl-bordo .p{width:6%;opacity:.95}

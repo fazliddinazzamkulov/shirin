@@ -39,13 +39,14 @@ for (const path of ["/", "/create.html", "/privacy.html", "/terms.html"]) {
 
 test("home: template grid is rendered by the external script", async () => {
   const { page, problems } = await open("/");
-  assert.equal(await page.locator("#templateGrid .tcard").count(), 6);
+  assert.equal(await page.locator("#templateGrid .tcard").count(), 7);
+  assert.equal(await page.locator("#templateGrid .tcard").first().getAttribute("data-template"), "bordo");
   assert.deepEqual(real(problems), []);
   await page.close();
 });
 
 test("create (link mode): fill, create, get a link that opens the greeting", async () => {
-  const { page, problems } = await open("/create.html");
+  const { page, problems } = await open("/create.html?t=peony");
   await page.fill("#recipient", "Мадина");
   await page.click("#submit");
   await page.waitForSelector("#done:not([hidden])");
@@ -59,6 +60,37 @@ test("create (link mode): fill, create, get a link that opens the greeting", asy
   await g.click("#openBtn");
   await g.waitForTimeout(2600);
   assert.match(await g.locator("#final").innerText(), /Мадина/);
+  assert.deepEqual(real(gp), []);
+  assert.deepEqual(real(problems), []);
+  await g.close(); await page.close();
+});
+
+test("bordo: stories greeting — open seal, swipe through, blow candles, final screen", async () => {
+  const { page, problems } = await open("/create.html?t=bordo");
+  await page.fill("#recipient", "Мадина");
+  await page.fill("#sender", "Әсем");
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  const url = await page.inputValue("#shareUrl");
+  const g = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const gp = [];
+  g.on("pageerror", (e) => gp.push(e.message));
+  g.on("console", (m) => { if (m.type() === "error") gp.push(m.text()); });
+  await g.goto(url);
+  await g.waitForSelector(".bd .s-cover.on");
+  await g.click(".bd-seal");
+  await g.waitForSelector(".bd .s-name.on");
+  assert.equal((await g.locator(".bd-name").innerText()).trim(), "Мадина");
+  await g.click(".bd-hint"); await g.waitForSelector(".bd .s-msg.on");
+  assert.match(await g.locator(".bd-note").innerText(), /Әсем/);
+  await g.click(".bd-hint"); await g.waitForSelector(".bd .s-wish.on");
+  await g.click(".bd-zone.next"); await g.waitForSelector(".bd .s-cake.on");
+  await g.waitForTimeout(700);
+  await g.click(".bd-blow");
+  await g.waitForSelector(".bd .s-cake.won");
+  assert.equal(await g.locator(".bd-fl.out").count(), 5);
+  await g.click(".bd-hint"); await g.waitForSelector(".bd .s-final.on");
+  await g.click(".bd-zone.prev"); await g.waitForSelector(".bd .s-cake.on");
   assert.deepEqual(real(gp), []);
   assert.deepEqual(real(problems), []);
   await g.close(); await page.close();

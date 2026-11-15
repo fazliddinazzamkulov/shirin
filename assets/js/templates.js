@@ -44,7 +44,9 @@
     <path d="M0 132 C60 128 120 136 180 130 C230 126 270 132 300 130" stroke="#fff" stroke-width="5" opacity=".25" fill="none"/></svg>`;
 
   const P = "assets/peony/";
+  const B = "assets/bordo/";
   window.SHIRIN_TEMPLATES = [
+    { id:"bordo",     name:"Бордо пион",    decor:`<img class="d1" src="${B}corner-peony.webp" alt=""><img class="d2" src="${B}corner-rose.webp" alt=""><img class="p" src="${B}petal-3.webp" alt="" style="left:76%;bottom:30%;transform:rotate(25deg)"><img class="p" src="${B}petal-7.webp" alt="" style="left:12%;top:24%;transform:rotate(-30deg)">` },
     { id:"peony",     name:"Нәзік пион",    decor:`<img class="d1" src="${P}corner.webp" alt=""><img class="d2" src="${P}corner.webp" alt=""><img class="p" src="${P}petal-2.webp" alt="" style="left:72%;bottom:24%;transform:rotate(30deg)"><img class="p" src="${P}petal-4.webp" alt="" style="left:16%;top:22%;transform:rotate(-40deg)">` },
     { id:"burgundy",  name:"Бордо сыйлық",  decor:`<span class="frame"></span><span class="rv"></span><span class="rh"></span>${BOW}` },
     { id:"botanical", name:"Ботаника",      decor:`<span class="arch"></span><span class="arch2"></span><img class="e1" src="${P}divider.webp" alt=""><img class="e2" src="${P}divider.webp" alt="">` },

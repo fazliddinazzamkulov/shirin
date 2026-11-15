@@ -126,6 +126,12 @@ test("greetings: after consent → 201 and author set", async () => {
   assert.equal(pub.data.author, undefined);
 });
 
+test("greetings: the new «bordo» template is accepted and returned", async () => {
+  const r = await create(alice, { template: "bordo" });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${r.data.id}`)).data.template, "bordo");
+});
+
 test("greetings: invalid input → 400", async () => {
   const r = await create(alice, { message: "смотри https://evil.com" });
   assert.equal(r.status, 400);

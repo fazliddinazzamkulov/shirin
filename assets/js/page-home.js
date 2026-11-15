@@ -4,9 +4,9 @@
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   SHIRIN_TEMPLATES.forEach(t => {
     const a = document.createElement("a");
-    a.className = "tcard"; a.href = `create.html?t=${t.id}`; a.dataset.template = t.id;
+    a.className = "tcard" + (t.id === "bordo" ? " is-new" : ""); a.href = `create.html?t=${t.id}`; a.dataset.template = t.id;
     a.setAttribute("aria-label", `${t.name} — таңдау`);
-    a.innerHTML = `<div class="tprev"></div><div class="tcard-meta"><b>${t.name}</b><span>Таңдау ${ARROW}</span></div>`;
+    a.innerHTML = `<div class="tprev"></div><div class="tcard-meta"><b>${t.name}${t.id === "bordo" ? ' <em class="new-badge">Жаңа</em>' : ""}</b><span>Таңдау ${ARROW}</span></div>`;
     renderCard(a.querySelector(".tprev"), t.id, SHIRIN_SAMPLE, { thumb:true });
     grid.append(a);
   });

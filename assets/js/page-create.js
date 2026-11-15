@@ -11,7 +11,7 @@
   let draft = {};
   try { draft = JSON.parse(localStorage.getItem("shirin_draft") || "{}") || {}; } catch(e){}
   const saveDraft = () => { try { localStorage.setItem("shirin_draft", JSON.stringify(current())); } catch(e){} };
-  tpl = tpl || (SHIRIN_TEMPLATE_IDS.includes(draft.template) ? draft.template : "peony");
+  tpl = tpl || (SHIRIN_TEMPLATE_IDS.includes(draft.template) ? draft.template : SHIRIN_TEMPLATE_IDS[0]);
   fields.recipient.value = draft.recipient || "";
   fields.message.value = draft.message || SHIRIN_MESSAGES[0].text;
   fields.sender.value = draft.sender || "";

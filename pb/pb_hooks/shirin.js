@@ -2,7 +2,7 @@
   SHIRIN — сервер көмекшілері (require() арқылы жүктеледі).
   Тексеру ережелері assets/js/app.js ішіндегімен бірдей болуы керек.
 */
-const TEMPLATES = ["peony", "burgundy", "botanical", "golden", "landscape", "champagne"];
+const TEMPLATES = ["bordo", "peony", "burgundy", "botanical", "golden", "landscape", "champagne"];
 const EVENTS = ["home_view", "cta_click", "template_select", "create_start", "create_complete", "share_click", "greeting_view"];
 const LIMITS = { recipient: 40, message: 400, sender: 40 };
 

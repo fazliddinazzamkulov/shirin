@@ -65,6 +65,9 @@
 /* Үлгілер */
 .templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
 @media (max-width:1024px){.templates{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}}
+@media (min-width:1200px){.templates{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3)}}
+.new-badge{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--burgundy);color:#FFF8F2;font:600 11.5px/1.5 var(--sans);font-style:normal;letter-spacing:.04em;vertical-align:middle}
+
 @media (max-width:480px){.templates{gap:var(--s2)}}
 .tcard{display:flex;flex-direction:column;gap:var(--s2);text-decoration:none;color:inherit;border-radius:var(--r-card)}
 .tcard .gcard{box-shadow:var(--shadow-1);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
