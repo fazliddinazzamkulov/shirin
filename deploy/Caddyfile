@@ -5,7 +5,7 @@
 
 (shirin_headers) {
 	header {
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-FvQDSlH89hFe1YvTZyfVEf1oXB6xAtGplr//JB9T5KQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
@@ -37,11 +37,14 @@ shirin.day {
 		}
 		reverse_proxy /api/* 127.0.0.1:8090
 
-		# 3. Страница поздравления /g/<id> → g.html (адрес в браузере не меняется)
-		@greeting path /g/*
+		# 3. Страница поздравления /g/<id> → g.html (адрес в браузере не меняется).
+		#    Её относительные файлы (/g/assets/…, /g/create.html) → /assets/…, /create.html
+		@greeting path_regexp greeting ^/g/[^/.]+/?$
 		header @greeting X-Robots-Tag "noindex, nofollow"
 		header @greeting Cache-Control "no-store"
 		rewrite @greeting /g.html
+		@gfiles path_regexp gfiles ^/g/(.*)$
+		rewrite @gfiles /{re.gfiles.1}
 
 		# 4. Админка и личные страницы — не для поисковиков
 		rewrite /admin /admin.html

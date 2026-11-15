@@ -27,7 +27,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Имитация Google: code → access_token → профиль */
 export async function startMockGoogle(profiles) {
   const port = await freePort();
+  const ctl = { next: "" };   // какой профиль «выберет» пользователь на странице Google
   const server = http.createServer((req, res) => {
+    if (req.method === "GET" && req.url.startsWith("/auth")) {
+      const q = new URL(req.url, "http://x").searchParams;
+      const back = new URL(q.get("redirect_uri"));
+      if (ctl.next) back.searchParams.set("code", ctl.next); else back.searchParams.set("error", "access_denied");
+      back.searchParams.set("state", q.get("state") || "");
+      res.writeHead(302, { Location: back.href });
+      return res.end();
+    }
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
@@ -47,7 +56,7 @@ export async function startMockGoogle(profiles) {
     });
   });
   await new Promise((r) => server.listen(port, "127.0.0.1", r));
-  return { base: `http://127.0.0.1:${port}`, stop: () => new Promise((r) => server.close(r)) };
+  return Object.assign(ctl, { base: `http://127.0.0.1:${port}`, stop: () => new Promise((r) => server.close(r)) });
 }
 
 export class PB {

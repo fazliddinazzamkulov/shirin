@@ -2,8 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<!-- shirin.day/g/<id>: файлдар түбірден жүктелуі үшін -->
-<script>if (/\/g\/[a-z0-9]{10,24}\/?$/.test(location.pathname)) document.write('<base href="/">');</script>
+<!-- shirin.day/g/<id>: салыстырмалы файлдар (/g/assets/…) серверде /assets/… болып қайта жазылады (deploy/Caddyfile) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Сізге арнайы құттықтау келді! — Shirin</title>
 <!-- Жеке құттықтаулар іздеу жүйелерінде көрсетілмейді -->
@@ -80,6 +79,17 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
 .state h1{margin:0;font:italic 600 clamp(30px,6vw,44px)/1.1 var(--serif);color:#3B2A27}
 .state p{margin:0 0 var(--s2);color:var(--muted)}
 
+/* Шағым терезесі */
+.rep-dlg{width:min(100% - 32px,420px);padding:0;border:0;border-radius:20px;background:var(--bg-2);color:var(--ink);box-shadow:var(--shadow-2)}
+.rep-dlg::backdrop{background:rgba(59,42,39,.5)}
+.rep-box{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3)}
+.rep-box h2{margin:0;font:600 26px/1.2 var(--serif);color:#3B2A27}
+.rep-box p{margin:0;font-size:14.5px;color:var(--muted)}
+.rep-box label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px}
+.rep-box label:has(input:checked){border-color:var(--rose);background:#FBF4EF}
+.rep-box input{accent-color:var(--burgundy);width:18px;height:18px}
+.rep-acts{display:flex;gap:var(--s1);justify-content:flex-end;margin-top:var(--s1)}
+
 @media (prefers-reduced-motion:reduce){.seal{animation:none}.fall{display:none}}
 </style>
 </head>
@@ -118,6 +128,19 @@ body{min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,#FBF3EC 0%,
   </section>
 </main>
 <div class="fall" id="fall" aria-hidden="true"></div>
+<dialog class="rep-dlg" id="reportDlg" aria-labelledby="repTitle">
+  <div class="rep-box">
+    <h2 id="repTitle">Шағымдану</h2>
+    <p>Себебін таңдаңыз. Шағымды тек сайт әкімшісі көреді.</p>
+    <label><input type="radio" name="reason" value="insult" checked> Қорлау немесе дөрекі сөз</label>
+    <label><input type="radio" name="reason" value="spam"> Спам немесе жарнама</label>
+    <label><input type="radio" name="reason" value="other"> Басқа себеп</label>
+    <div class="rep-acts">
+      <button class="btn btn-ghost btn-sm" id="reportCancel" type="button">Болдырмау</button>
+      <button class="btn btn-primary btn-sm" id="reportSend" type="button">Жіберу</button>
+    </div>
+  </div>
+</dialog>
 <audio id="music" preload="none" loop src="assets/music/ever-after-waltz.mp3"></audio>
 
 <script src="assets/js/templates.js"></script>

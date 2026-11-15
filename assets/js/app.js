@@ -116,6 +116,9 @@
     return { status:r.status, data };
   }
 
+  /* Құттықтау сілтемесі: сайтта /g/<id>, жергілікті серверде g.html?id=<id> */
+  const greetingUrl = id => PROD ? `${location.origin}/g/${id}` : new URL(`g.html?id=${id}`, BASE).href;
+
   async function saveGreeting(input){
     const v = validate(input);
     if (!v.ok) { const err = new Error("invalid"); err.errors = v.errors; throw err; }
@@ -124,7 +127,7 @@
       const r = await api("/greetings", { method:"POST", body:{ template:g.template, recipient:g.recipient, message:g.message, sender:g.sender, website:input.website || "" } });
       const body = r.data || {};
       if (r.status !== 201){ const err = new Error(body.message || "save failed"); err.status = r.status; err.code = body.message; err.errors = body.errors; throw err; }
-      const url = PROD ? `${location.origin}/g/${body.id}` : new URL(`g.html?id=${body.id}`, BASE).href;
+      const url = greetingUrl(body.id);
       return { id: body.id, url, stored: "server" };
     }
     const payload = b64e(JSON.stringify({ v:1, t:g.template, r:g.recipient, m:g.message, s:g.sender }));
@@ -186,5 +189,5 @@
     document.querySelectorAll("[data-auth-link]").forEach(el => { el.hidden = !on; });
   });
 
-  window.SHIRIN = { API, PROD, LIMITS, REDIRECT, validate, saveGreeting, loadGreeting, track, toast, auth, api };
+  window.SHIRIN = { API, PROD, LIMITS, REDIRECT, greetingUrl, validate, saveGreeting, loadGreeting, track, toast, auth, api };
 })();

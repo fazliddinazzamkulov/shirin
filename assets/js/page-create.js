@@ -64,9 +64,50 @@
   }
   form.addEventListener("input", e => onInput(e, true));
 
+  /* ---------- Кіру / келісім / пауза (тек сервер режимінде) ---------- */
+  const GATES = ["gateLogin", "gateInApp", "gateConsent", "gatePaused", "gateBlocked"];
+  function setGate(id, me){
+    GATES.forEach(g => { $("#" + g).hidden = g !== id; });
+    $("#submit").hidden = !!id;
+    const who = !id && me;
+    $("#whoami").hidden = !who;
+    if (who) $("#whoName").textContent = me.name || me.email;
+  }
+  async function gate(){
+    if (!SHIRIN.API) return setGate(null);                       // сілтеме режимі (демо): кірусіз
+    const signedOut = () => setGate(SHIRIN.auth.isInApp() ? "gateInApp" : "gateLogin");
+    if (!SHIRIN.auth.user()) return signedOut();
+    await SHIRIN.auth.refresh();
+    const [me, site] = await Promise.all([SHIRIN.api("/me"), SHIRIN.api("/site")]);
+    if (me.status === 401 || me.status === 403) return signedOut();
+    if (me.status !== 200) return setGate(null);                  // желі қатесі: жіберу кезінде хабар шығады
+    if (me.data.blocked) return setGate("gateBlocked");
+    if (site.data && site.data.paused) return setGate("gatePaused");
+    if (!me.data.consent) return setGate("gateConsent");
+    setGate(null, me.data);
+  }
+  $("#gateLogin .js-login").addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true; saveDraft();
+    try { await SHIRIN.auth.login(location.pathname + location.search); }
+    catch(err){ b.disabled = false; SHIRIN.toast("Google арқылы кіру әзірге қолжетімсіз. Кейінірек қайталаңыз."); }
+  });
+  $("#gateInApp .js-copy-page").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); SHIRIN.toast("Сілтеме көшірілді. Енді оны браузерге қойыңыз."); }
+    catch(e){ SHIRIN.toast(location.href); }
+  });
+  $("#consentBtn").addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true;
+    const r = await SHIRIN.api("/me/consent", { method:"POST", body:{} });
+    b.disabled = false;
+    if (r.status !== 200) SHIRIN.toast("Сақтау мүмкін болмады. Қайталап көріңіз.");
+    gate();
+  });
+  $("#logoutBtn").addEventListener("click", () => { SHIRIN.auth.logout(); gate(); });
+
   /* Жасау */
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if ($("#submit").hidden) return;                              // кіру/келісім қажет
     $("#formErr").hidden = true;
     const v = SHIRIN.validate(current());
     if (!v.ok){ showErrors(v.errors); const first = Object.keys(fields).find(k => v.errors[k]); if (first){ setTab("form"); fields[first].focus(); } return; }
@@ -77,8 +118,11 @@
       showDone(res.url);
       try { localStorage.removeItem("shirin_draft"); } catch(e){}
     } catch(err){
+      if (err.status === 401 || err.status === 403){ gate(); return; }   // сессия бітті / келісім / пауза / бұғат
       if (err.errors) showErrors(err.errors);
-      $("#formErr").textContent = err.status === 429 ? "Тым көп сұраныс. Бір минуттан кейін қайталап көріңіз." : (err.errors ? "Өрістерді тексеріңіз." : "Сақтау мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.");
+      $("#formErr").textContent = err.code === "daily_limit" ? "Бүгінгі шектеуге жеттіңіз: тәулігіне 30 құттықтау. Ертең қайталаңыз."
+        : err.status === 429 ? "Тым көп сұраныс. Бір минуттан кейін қайталап көріңіз."
+        : (err.errors ? "Өрістерді тексеріңіз." : "Сақтау мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.");
       $("#formErr").hidden = false;
     } finally { btn.disabled = false; btn.textContent = "Құттықтауды жасау"; }
   });
@@ -122,5 +166,5 @@
   $("#tabForm").addEventListener("click", () => setTab("form"));
   $("#tabPreview").addEventListener("click", () => setTab("preview"));
 
-  drawPreview(); onInput(null, false); showErrors({});
+  drawPreview(); onInput(null, false); showErrors({}); gate();
 })();

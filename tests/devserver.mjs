@@ -38,7 +38,8 @@ export function startSite({ pbUrl, port = 0 } = {}) {
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
     if (BLOCKED.test(path)) { res.writeHead(404, common); return res.end("not found"); }
-    if (/^\/g\/[^/]+\/?$/.test(path)) path = "/g.html";
+    if (/^\/g\/[^/.]+\/?$/.test(path)) path = "/g.html";
+    else if (/^\/g\/(.*)$/.test(path)) path = path.slice(2);
     if (path === "/admin" || path === "/admin/") path = "/admin.html";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(ROOT, path));

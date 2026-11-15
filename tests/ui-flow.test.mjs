@@ -1,0 +1,143 @@
+/*
+  Полный путь клиента в браузере: PocketBase + сайт с заголовками Caddy (порт 8090 → режим сервера)
+  + имитация Google. Вход проходит по-настоящему: редирект → Google → auth.html → токен.
+*/
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { PB, startMockGoogle } from "./helpers.mjs";
+import { startSite } from "./devserver.mjs";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const PROFILES = {
+  owner: { sub: "g-owner", name: "Owner", email: "owner@example.com", email_verified: true },
+  aru:   { sub: "g-aru",   name: "Аружан", email: "aru@example.com",  email_verified: true },
+  ben:   { sub: "g-ben",   name: "Бекзат", email: "ben@example.com",  email_verified: true },
+};
+const IG_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0.0";
+
+let pb, google, site, browser, owner;
+
+before(async () => {
+  google = await startMockGoogle(PROFILES);
+  pb = new PB({ GOOGLE_CLIENT_ID: "test-id", GOOGLE_CLIENT_SECRET: "test-secret", SHIRIN_ADMIN_EMAILS: "owner@example.com" });
+  await pb.start();
+  await pb.pointGoogleTo(google.base);
+  owner = await pb.login("owner");
+  site = await startSite({ pbUrl: pb.url, port: 8090 });
+  browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); await site?.stop(); await pb?.destroy(); await google?.stop(); });
+
+async function ctx(opts = {}) {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+  const page = await c.newPage();
+  const problems = [];
+  page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/fonts\.(googleapis|gstatic)|net::ERR_|status of 40[134]/.test(m.text())) problems.push(m.text()); });
+  page.on("dialog", (d) => d.accept());
+  return { c, page, problems };
+}
+const visible = (page, sel) => page.locator(sel).isVisible();
+
+async function signIn(page, profile) {
+  google.next = profile;
+  await page.click("#gateLogin .js-login");
+  await page.waitForURL(/create\.html|my\.html|\/$/, { timeout: 10000 });
+}
+
+test("create: anonymous can edit and preview, sees Google sign-in instead of the submit button", async () => {
+  const { c, page, problems } = await ctx();
+  await page.goto(site.url + "/create.html");
+  await page.waitForSelector("#gateLogin:not([hidden])");
+  assert.equal(await visible(page, "#submit"), false);
+  assert.equal(await visible(page, "#recipient"), true);
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
+test("create: inside Instagram shows the open-in-browser hint instead of Google", async () => {
+  const { c, page } = await ctx({ userAgent: IG_UA });
+  await page.goto(site.url + "/create.html");
+  await page.waitForSelector("#gateInApp:not([hidden])");
+  assert.equal(await visible(page, "#gateLogin"), false);
+  await c.close();
+});
+
+test("create: draft survives Google sign-in; consent; create; my page lists it; delete", async () => {
+  const { c, page, problems } = await ctx();
+  await page.goto(site.url + "/create.html?t=golden");
+  await page.fill("#recipient", "Мадина");
+  await signIn(page, "aru");
+  await page.waitForSelector("#gateConsent:not([hidden])");
+  assert.equal(await page.inputValue("#recipient"), "Мадина");
+  await page.click("#consentBtn");
+  await page.waitForSelector("#submit:not([hidden])");
+  assert.match(await page.locator("#whoami").innerText(), /Аружан/);
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  const url = await page.inputValue("#shareUrl");
+  assert.match(url, /g\.html\?id=[a-z0-9]{15}$/);
+
+  await page.goto(site.url + "/my.html");
+  await page.waitForSelector(".mg-item");
+  assert.equal(await page.locator(".mg-item").count(), 1);
+  assert.match(await page.locator(".mg-item").first().innerText(), /Мадина/);
+  await page.click(".mg-item .js-del");
+  await page.waitForSelector("#myEmpty:not([hidden])");
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
+test("index: «Кабинет» link appears after sign-in", async () => {
+  const { c, page } = await ctx();
+  await page.goto(site.url + "/my.html");
+  await page.waitForSelector("#gateLogin:not([hidden])");
+  google.next = "ben";
+  await page.click("#gateLogin .js-login");
+  await page.waitForSelector("#myList:not([hidden]), #myEmpty:not([hidden])");
+  await page.goto(site.url + "/");
+  assert.equal(await visible(page, "[data-auth-link]"), true);
+  await c.close();
+});
+
+test("greeting: report with a reason reaches the admin queue", async () => {
+  const u = await pb.login("ben");
+  const g = await pb.req("POST", "/api/shirin/greetings", { template: "peony", recipient: "Шағым", message: "Тест", sender: "" }, { token: u.token });
+  const { c, page, problems } = await ctx();
+  await page.goto(`${site.url}/g/${g.data.id}`);
+  await page.click("#openBtn");
+  await page.waitForSelector("#reportBtn:not([hidden])", { timeout: 6000 });
+  await page.click("#reportBtn");
+  await page.check("input[name=reason][value=spam]");
+  await page.click("#reportSend");
+  await page.waitForSelector("#reportBtn[hidden]", { state: "attached" });
+  const list = await pb.req("GET", "/api/shirin/admin/reports?status=new", undefined, { token: owner.token });
+  const item = list.data.items.find((x) => x.greeting && x.greeting.id === g.data.id);
+  assert.equal(item.reason, "spam");
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
+test("auth.html: wrong state shows an error and a retry button", async () => {
+  const { c, page } = await ctx();
+  await page.goto(site.url + "/auth.html?code=aru&state=forged");
+  await page.waitForSelector("#authErr:not([hidden])");
+  assert.equal(await visible(page, "#authRetry"), true);
+  const stored = await page.evaluate(() => localStorage.getItem("shirin_auth"));
+  assert.equal(stored, null);
+  await c.close();
+});
+
+test("create: paused site shows the pause notice", async () => {
+  await pb.req("POST", "/api/shirin/admin/settings", { paused: true }, { token: owner.token });
+  const { c, page } = await ctx();
+  await page.goto(site.url + "/create.html");
+  google.next = "ben";
+  await page.click("#gateLogin .js-login");
+  await page.waitForURL(/create\.html/);
+  await page.waitForSelector("#gatePaused:not([hidden])");
+  assert.equal(await visible(page, "#submit"), false);
+  await pb.req("POST", "/api/shirin/admin/settings", { paused: false }, { token: owner.token });
+  await c.close();
+});

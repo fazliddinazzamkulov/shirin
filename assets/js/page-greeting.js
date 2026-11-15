@@ -56,14 +56,16 @@
   /* Шағым: сервер режимінде ғана (әкімші қарайды) */
   function setupReport(id){
     if (!SHIRIN.API || !id) return;
-    const b = $("#reportBtn"); b.hidden = false;
-    b.addEventListener("click", async () => {
-      if (!confirm("Бұл құттықтау туралы әкімшіге шағым жібересіз бе?")) return;
-      try {
-        const r = await fetch(`${SHIRIN.API}/reports`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ greeting:id }) });
-        SHIRIN.toast(r.ok ? "Рақмет! Шағым жіберілді." : "Жіберу мүмкін болмады. Кейінірек қайталаңыз.");
-        if (r.ok) b.hidden = true;
-      } catch(e){ SHIRIN.toast("Жіберу мүмкін болмады. Кейінірек қайталаңыз."); }
+    const b = $("#reportBtn"), dlg = $("#reportDlg"); b.hidden = false;
+    b.addEventListener("click", () => dlg.showModal());
+    $("#reportCancel").addEventListener("click", () => dlg.close());
+    $("#reportSend").addEventListener("click", async () => {
+      const reason = (dlg.querySelector("input[name=reason]:checked") || {}).value || "other";
+      const send = $("#reportSend"); send.disabled = true;
+      const r = await SHIRIN.api("/reports", { method:"POST", body:{ greeting:id, reason } });
+      send.disabled = false; dlg.close();
+      SHIRIN.toast(r.status === 201 ? "Рақмет! Шағым жіберілді." : "Жіберу мүмкін болмады. Кейінірек қайталаңыз.");
+      if (r.status === 201) b.hidden = true;
     });
   }
 

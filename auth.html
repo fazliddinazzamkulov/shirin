@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кіру — Shirin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/shirin.css">
+<style>
+.auth{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s4) var(--gutter);text-align:center}
+.auth h1{margin:0;font:italic 600 clamp(30px,6vw,42px)/1.15 var(--serif);color:#3B2A27}
+.auth p{margin:0;max-width:34ch;color:var(--muted)}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--burgundy);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth .row{display:flex;flex-wrap:wrap;gap:var(--s1);justify-content:center}
+</style>
+</head>
+<body>
+<main class="auth">
+  <a class="logo" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a>
+  <div id="authWait" role="status"><div class="spin" aria-hidden="true"></div><p style="margin-top:var(--s2)">Google арқылы кіру…</p></div>
+  <div id="authErr" hidden>
+    <h1 id="authErrTitle">Кіру мүмкін болмады</h1>
+    <p id="authErrText" style="margin:var(--s2) auto var(--s3)"></p>
+    <div class="row">
+      <button class="btn btn-google" id="authRetry" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>Қайта кіру</button>
+      <a class="btn btn-ghost" href="./">Басты бет</a>
+    </div>
+  </div>
+</main>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-auth.js"></script>
+</body>
+</html>
