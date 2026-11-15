@@ -48,15 +48,82 @@
   const b64e = s => { const b = new TextEncoder().encode(s); let bin = ""; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64d = s => { const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
 
+  /* ---------- Кіру (Google, PocketBase OAuth2) ----------
+     Сессия: localStorage "shirin_auth" = { token, record:{id,name,email}, ts }.
+     Google-ға кетер алдында state/verifier сақталады: localStorage "shirin_oauth". */
+  const REDIRECT = `${location.origin}/auth.html`;
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+    del(k){ try { localStorage.removeItem(k); } catch(e){} }
+  };
+  const session = () => { const s = store.get("shirin_auth"); return s && typeof s.token === "string" && s.record && s.record.id ? s : null; };
+  const auth = {
+    user(){ const s = session(); return s ? { id:s.record.id, name:s.record.name || "", email:s.record.email || "" } : null; },
+    token(){ const s = session(); return s ? s.token : ""; },
+    set(token, record){ store.set("shirin_auth", { token, record:{ id:record.id, name:record.name || "", email:record.email || "" }, ts:Date.now() }); },
+    logout(){ store.del("shirin_auth"); },
+    /* Google кіруді бұғаттайтын ішкі браузерлер (WhatsApp, Instagram, Facebook, Telegram, Android WebView) */
+    isInApp(ua){ return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Telegram|MicroMessenger|; wv\)/i.test(ua == null ? (navigator.userAgent || "") : ua); },
+    /* Тек осы сайттағы салыстырмалы жол */
+    safeReturn(p){ p = String(p || ""); return /^\/(?![\/\\])[^\s]*$/.test(p) ? p : "/"; },
+    async login(returnTo){
+      const r = await fetch("/api/collections/users/auth-methods", { headers:{ Accept:"application/json" } });
+      const m = r.ok ? await r.json() : {};
+      const p = ((m.oauth2 && m.oauth2.enabled && m.oauth2.providers) || []).find(x => x.name === "google");
+      if (!p) throw new Error("google_unavailable");
+      store.set("shirin_oauth", { state:p.state, verifier:p.codeVerifier, returnTo:auth.safeReturn(returnTo), ts:Date.now() });
+      location.assign(p.authURL + encodeURIComponent(REDIRECT));
+    },
+    async finish(){
+      const q = new URLSearchParams(location.search);
+      const saved = store.get("shirin_oauth"); store.del("shirin_oauth");
+      const returnTo = auth.safeReturn(saved && saved.returnTo);
+      if (q.get("error")) return { ok:false, error:"cancelled", returnTo };
+      if (!saved || !q.get("code") || q.get("state") !== saved.state || Date.now() - saved.ts > 15 * 60e3) return { ok:false, error:"state", returnTo };
+      let r, d = {};
+      try {
+        r = await fetch("/api/collections/users/auth-with-oauth2", { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" },
+          body: JSON.stringify({ provider:"google", code:q.get("code"), codeVerifier:saved.verifier, redirectURL:REDIRECT }) });
+        try { d = await r.json(); } catch(e){}
+      } catch(e){ return { ok:false, error:"network", returnTo }; }
+      if (!r.ok) return { ok:false, error: r.status === 403 ? "blocked" : "failed", returnTo };
+      auth.set(d.token, d.record);
+      return { ok:true, returnTo };
+    },
+    /* Токенді күніне бір рет жаңарту (7 күн жарамды) */
+    async refresh(){
+      const s = session(); if (!s || Date.now() - (s.ts || 0) < 864e5) return;
+      try {
+        const r = await fetch("/api/collections/users/auth-refresh", { method:"POST", headers:{ Authorization:s.token, Accept:"application/json" } });
+        if (r.status === 401 || r.status === 403) return auth.logout();
+        if (r.ok){ const d = await r.json(); auth.set(d.token, d.record); }
+      } catch(e){}
+    }
+  };
+
+  /* Сервер сұранысы: { status, data }; 401 → сессия жабылады */
+  async function api(path, opts){
+    const o = opts || {};
+    const h = { Accept:"application/json" };
+    if (o.body !== undefined) h["Content-Type"] = "application/json";
+    const t = auth.token(); if (t) h.Authorization = t;
+    let r;
+    try { r = await fetch(path.indexOf("/api/") === 0 ? path : `${API}${path}`, { method:o.method || "GET", headers:h, body: o.body === undefined ? undefined : JSON.stringify(o.body) }); }
+    catch(e){ return { status:0, data:null }; }
+    let data = null; try { data = await r.json(); } catch(e){}
+    if (r.status === 401 && t) auth.logout();
+    return { status:r.status, data };
+  }
+
   async function saveGreeting(input){
     const v = validate(input);
     if (!v.ok) { const err = new Error("invalid"); err.errors = v.errors; throw err; }
     const g = v.data;
     if (API){
-      const r = await fetch(`${API}/greetings`, { method:"POST", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ template:g.template, recipient:g.recipient, message:g.message, sender:g.sender, website:input.website || "" }) });
-      let body = {}; try { body = await r.json(); } catch(e){}
-      if (!r.ok){ const err = new Error(body.message || "save failed"); err.status = r.status; err.errors = body.errors; throw err; }
+      const r = await api("/greetings", { method:"POST", body:{ template:g.template, recipient:g.recipient, message:g.message, sender:g.sender, website:input.website || "" } });
+      const body = r.data || {};
+      if (r.status !== 201){ const err = new Error(body.message || "save failed"); err.status = r.status; err.code = body.message; err.errors = body.errors; throw err; }
       const url = PROD ? `${location.origin}/g/${body.id}` : new URL(`g.html?id=${body.id}`, BASE).href;
       return { id: body.id, url, stored: "server" };
     }
@@ -113,5 +180,11 @@
   /* Үстіңгі жолақтың сызығы айналдырғанда */
   addEventListener("scroll", () => { const h = document.querySelector(".site-header"); if (h) h.classList.toggle("scrolled", scrollY > 8); }, { passive:true });
 
-  window.SHIRIN = { API, PROD, LIMITS, validate, saveGreeting, loadGreeting, track, toast };
+  /* «Кабинет» сілтемесі — тек кірген пайдаланушыға */
+  addEventListener("DOMContentLoaded", () => {
+    const on = !!(API && auth.user());
+    document.querySelectorAll("[data-auth-link]").forEach(el => { el.hidden = !on; });
+  });
+
+  window.SHIRIN = { API, PROD, LIMITS, REDIRECT, validate, saveGreeting, loadGreeting, track, toast, auth, api };
 })();

@@ -1,44 +1,61 @@
-# SHIRIN — Caddy (HTTPS автоматты түрде, Let's Encrypt)
-# Орнату: /etc/caddy/Caddyfile, сайт файлдары /srv/shirin/site, PocketBase 127.0.0.1:8090
+# SHIRIN — Caddy (HTTPS автоматически и бесплатно: Let's Encrypt, продлевается сам)
+# Установка: /etc/caddy/Caddyfile. Сайт: /srv/shirin/site. PocketBase слушает только 127.0.0.1:8090.
+#
+# Порядок правил внутри route { } — ровно как написано (сверху вниз).
+
+(shirin_headers) {
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-FvQDSlH89hFe1YvTZyfVEf1oXB6xAtGplr//JB9T5KQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), geolocation=(), payment=(), microphone=(self)"
+		Cross-Origin-Opener-Policy same-origin-allow-popups
+		-Server
+	}
+}
 
 shirin.day {
 	encode zstd gzip
 	root * /srv/shirin/site
+	import shirin_headers
 
-	# API және әкімші панелі → PocketBase
-	handle /api/* {
-		reverse_proxy 127.0.0.1:8090
-	}
-	handle /_/* {
-		reverse_proxy 127.0.0.1:8090
-	}
+	route {
+		# 1. Служебное закрыто из интернета: панель PocketBase, код сервера, документы, исходники картинок
+		@private path /_ /_/* /pb/* /deploy/* /docs/* /design/* /tests/* /README.md /.git* /.superpowers*
+		respond @private 404
 
-	# Құттықтау беті: /g/<id> → g.html (мекенжай өзгермейді)
-	handle /g/* {
-		header X-Robots-Tag "noindex, nofollow"
-		header Cache-Control "no-store"
-		rewrite * /g.html
+		# 2. API: к PocketBase пропускаются только пути, которые нужны сайту
+		@api_denied {
+			path /api/*
+			not path /api/shirin/* /api/collections/users/auth-methods /api/collections/users/auth-with-oauth2 /api/collections/users/auth-refresh /api/health
+		}
+		respond @api_denied 404
+		request_body /api/* {
+			max_size 64KB
+		}
+		reverse_proxy /api/* 127.0.0.1:8090
+
+		# 3. Страница поздравления /g/<id> → g.html (адрес в браузере не меняется)
+		@greeting path /g/*
+		header @greeting X-Robots-Tag "noindex, nofollow"
+		header @greeting Cache-Control "no-store"
+		rewrite @greeting /g.html
+
+		# 4. Админка и личные страницы — не для поисковиков
+		rewrite /admin /admin.html
+		rewrite /admin/ /admin.html
+		@noindex path /admin.html /my.html /auth.html
+		header @noindex X-Robots-Tag "noindex, nofollow"
+		header @noindex Cache-Control "no-store"
+
+		# 5. Старые работы (card.html) используют встроенные скрипты — для них отдельная, мягче, политика
+		header /card.html Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+
+		header /assets/* Cache-Control "public, max-age=604800"
 		file_server
 	}
-
-	# Сервер файлдары сыртқа берілмейді
-	@private path /pb/* /deploy/* /README.md /.git/*
-	respond @private 404
-
-	handle {
-		file_server
-	}
-
-	header {
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-		X-Frame-Options SAMEORIGIN
-		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
-		Strict-Transport-Security "max-age=31536000"
-		-Server
-	}
-	@assets path /assets/*
-	header @assets Cache-Control "public, max-age=604800"
 }
 
 www.shirin.day {
