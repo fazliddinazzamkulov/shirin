@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Админка — Shirin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/shirin.css">
+<link rel="stylesheet" href="assets/css/card.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="adm-body">
+
+<!-- Вход -->
+<main class="adm-gate" id="adminLogin" hidden>
+  <div class="adm-gate-card panel">
+    <a class="logo" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a>
+    <h1>Админка</h1>
+    <p>Вход только для администратора сайта.</p>
+    <button class="btn btn-google js-login" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>Войти через Google</button>
+    <p class="adm-note" id="adminInApp" hidden>Откройте эту страницу в Chrome или Safari: внутри приложений вход через Google не работает.</p>
+  </div>
+</main>
+
+<!-- Не админ: выглядит как обычная страница «не найдено» -->
+<main class="adm-gate" id="adminDenied" hidden>
+  <div class="adm-404">
+    <a class="logo" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a>
+    <h1>Бет табылмады</h1>
+    <p>Сілтемені тексеріңіз.</p>
+    <a class="btn btn-primary" href="./">Басты бетке</a>
+  </div>
+</main>
+
+<div class="adm" id="app" hidden>
+  <aside class="adm-side">
+    <div class="adm-brand"><a class="logo sm" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a><span class="adm-tag">Админка</span></div>
+    <nav class="adm-nav" aria-label="Разделы">
+      <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 7h6V4h-6z"/></svg><span>Обзор</span></a>
+      <a href="#greetings" data-sec="greetings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Поздравления</span></a>
+      <a href="#users" data-sec="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Пользователи</span></a>
+      <a href="#reports" data-sec="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Жалобы</span><b class="adm-count" data-count="reports" hidden></b></a>
+      <a href="#log" data-sec="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Журнал</span></a>
+      <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Настройки</span></a>
+    </nav>
+    <div class="adm-me">
+      <b id="meName"></b><span id="meEmail"></span>
+      <button class="linklike" id="logoutBtn" type="button">Выйти</button>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-top">
+      <div class="adm-mbrand"><a class="logo sm" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(45 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(90 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(135 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(180 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(225 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(270 24 24)"/><path d="M24 22.4C21.6 18.4 21.8 11.2 24 7.2C26.2 11.2 26.4 18.4 24 22.4Z" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="1.8"/></g></svg><span>Shirin</span></a></div>
+      <h1 id="secTitle">Обзор</h1>
+      <span class="adm-chip warn" id="pausedChip" hidden>Пауза: новые поздравления не принимаются</span>
+    </header>
+
+    <section class="adm-sec" data-sec="overview" hidden>
+      <div class="seg" id="oDays" role="group" aria-label="Период">
+        <button type="button" data-days="7">7 дней</button>
+        <button type="button" data-days="30" aria-pressed="true">30 дней</button>
+        <button type="button" data-days="90">90 дней</button>
+      </div>
+      <h2 class="adm-h2" id="oPeriodTitle">За 30 дней</h2>
+      <div class="kpis" id="oPeriod"></div>
+      <h2 class="adm-h2">Всего на сайте</h2>
+      <div class="kpis" id="oTotals"></div>
+      <h2 class="adm-h2">Конверсия</h2>
+      <div class="meters panel" id="oRates"></div>
+      <h2 class="adm-h2">Как делятся ссылкой</h2>
+      <div class="meters panel" id="oShare"></div>
+    </section>
+
+    <section class="adm-sec" data-sec="greetings" hidden>
+      <div class="adm-tools">
+        <form class="adm-search" id="gForm" role="search"><input class="input" id="gSearch" type="search" placeholder="Имя, текст, email автора или ID" aria-label="Поиск поздравлений" autocomplete="off"></form>
+        <div class="seg" id="gFilter" role="group" aria-label="Фильтр">
+          <button type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-filter="reported">С жалобами</button>
+          <button type="button" data-filter="hidden">Скрытые</button>
+        </div>
+      </div>
+      <p class="adm-chip" id="gAuthorChip" hidden><span></span> <button class="linklike" type="button" id="gAuthorClear">Показать все</button></p>
+      <div class="adm-list" id="gList"></div>
+      <p class="adm-empty" id="gEmpty" hidden>Ничего не найдено</p>
+      <div class="pager" id="gPager"></div>
+    </section>
+
+    <section class="adm-sec" data-sec="users" hidden>
+      <div class="adm-tools">
+        <form class="adm-search" id="uForm" role="search"><input class="input" id="uSearch" type="search" placeholder="Имя или email" aria-label="Поиск пользователей" autocomplete="off"></form>
+        <div class="seg" id="uFilter" role="group" aria-label="Фильтр">
+          <button type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-filter="blocked">Заблокированные</button>
+        </div>
+      </div>
+      <div class="adm-list" id="uList"></div>
+      <p class="adm-empty" id="uEmpty" hidden>Никого не найдено</p>
+      <div class="pager" id="uPager"></div>
+    </section>
+
+    <section class="adm-sec" data-sec="reports" hidden>
+      <div class="seg" id="rTabs" role="group" aria-label="Жалобы">
+        <button type="button" data-status="new" aria-pressed="true">Новые</button>
+        <button type="button" data-status="done">Разобранные</button>
+      </div>
+      <div class="adm-list" id="rList"></div>
+      <p class="adm-empty" id="rEmpty" hidden>Новых жалоб нет — всё спокойно</p>
+      <div class="pager" id="rPager"></div>
+    </section>
+
+    <section class="adm-sec" data-sec="log" hidden>
+      <div class="adm-list" id="lList"></div>
+      <p class="adm-empty" id="lEmpty" hidden>Пока нет действий</p>
+      <div class="pager" id="lPager"></div>
+    </section>
+
+    <section class="adm-sec" data-sec="settings" hidden>
+      <div class="panel adm-card">
+        <div class="adm-switch-row">
+          <div>
+            <h2 class="adm-h3">Пауза</h2>
+            <p>Временно закрыть создание новых поздравлений. Уже созданные продолжат открываться.</p>
+          </div>
+          <button class="switch" id="pauseToggle" type="button" role="switch" aria-checked="false" aria-label="Пауза"><i></i></button>
+        </div>
+      </div>
+      <div class="panel adm-card">
+        <h2 class="adm-h3">Администраторы</h2>
+        <p>Список администраторов хранится только на сервере, в файле <code>/etc/shirin/shirin.env</code> (строка <code>SHIRIN_ADMIN_EMAILS</code>). Через сайт его изменить нельзя — это защита от взлома.</p>
+        <p>Вы вошли как <b id="setEmail"></b>.</p>
+      </div>
+      <div class="panel adm-card">
+        <h2 class="adm-h3">Безопасность</h2>
+        <ul class="adm-ul">
+          <li>Включите двухэтапную проверку в своём Google-аккаунте.</li>
+          <li>Не входите в админку с чужих устройств. Если вошли — нажмите «Выйти».</li>
+          <li>Служебная панель PocketBase открывается только через SSH-туннель (см. README).</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <nav class="adm-tabs" aria-label="Разделы">
+      <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 7h6V4h-6z"/></svg><span>Обзор</span></a>
+      <a href="#greetings" data-sec="greetings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Открытки</span></a>
+      <a href="#users" data-sec="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Люди</span></a>
+      <a href="#reports" data-sec="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Жалобы</span><b class="adm-count" data-count="reports" hidden></b></a>
+      <a href="#log" data-sec="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Журнал</span></a>
+      <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Настройки</span></a>
+    </nav>
+</div>
+
+<dialog class="adm-dlg" id="gDlg" aria-labelledby="gdTitle">
+  <div class="gd">
+    <button class="gd-x" type="button" id="gdClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="gd-card" id="gdCard"></div>
+    <div class="gd-info">
+      <h2 id="gdTitle">Поздравление</h2>
+      <div class="gd-badges" id="gdBadges"></div>
+      <dl class="gd-dl" id="gdDl"></dl>
+      <div class="gd-acts">
+        <button class="btn btn-ghost btn-sm js-hide" type="button">Скрыть</button>
+        <button class="btn btn-primary btn-sm js-unhide" type="button" hidden>Вернуть</button>
+        <button class="btn btn-ghost btn-sm js-block-author" type="button">Заблокировать автора</button>
+        <a class="btn btn-ghost btn-sm js-public" target="_blank" rel="noopener">Открыть ссылку</a>
+        <button class="btn btn-danger btn-sm js-delete" type="button">Удалить</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="adm-dlg adm-confirm" id="confirmDlg" aria-labelledby="confirmText">
+  <p id="confirmText"></p>
+  <div class="gd-acts">
+    <button class="btn btn-ghost btn-sm" id="confirmCancel" type="button">Отмена</button>
+    <button class="btn btn-primary btn-sm" id="confirmOk" type="button">Да</button>
+  </div>
+</dialog>
+
+<script src="assets/js/templates.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

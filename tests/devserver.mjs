@@ -23,7 +23,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 
 export function startSite({ pbUrl, port = 0 } = {}) {
   if (!CSP) throw new Error("CSP not found in deploy/Caddyfile");
+  const state = { pbUrl };   // можно сменить после перезапуска PocketBase: site.setPb(url)
   const server = http.createServer(async (req, res) => {
+    const pbUrl = state.pbUrl;
     const url = new URL(req.url, "http://x");
     let path = decodeURIComponent(url.pathname);
     const common = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" };
@@ -51,5 +53,9 @@ export function startSite({ pbUrl, port = 0 } = {}) {
     res.writeHead(200, h);
     res.end(readFileSync(file));
   });
-  return new Promise((r) => server.listen(port, "127.0.0.1", () => r({ url: `http://127.0.0.1:${server.address().port}`, stop: () => new Promise((s) => server.close(s)) })));
+  return new Promise((r) => server.listen(port, "127.0.0.1", () => r({
+    url: `http://127.0.0.1:${server.address().port}`,
+    setPb: (u) => { state.pbUrl = u; },
+    stop: () => new Promise((s) => { server.closeAllConnections?.(); server.close(s); }),
+  })));
 }
