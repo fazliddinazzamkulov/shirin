@@ -1,22 +1,49 @@
-# SHIRIN — PocketBase systemd қызметі
-# Орнату: sudo cp shirin-pb.service /etc/systemd/system/ && sudo systemctl enable --now shirin-pb
+# SHIRIN — PocketBase как служба systemd.
+# Устанавливается скриптом deploy/install.sh в /etc/systemd/system/shirin-pb.service
+#
+# Секреты (Google-ключи, email администраторов) — в /etc/shirin/shirin.env (root, chmod 600).
+# systemd читает файл от root и передаёт значения процессу; сам пользователь shirin файл прочитать не может.
 [Unit]
 Description=Shirin PocketBase
-After=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
 User=shirin
 Group=shirin
+EnvironmentFile=/etc/shirin/shirin.env
 WorkingDirectory=/srv/shirin
-ExecStart=/srv/shirin/pocketbase serve --http=127.0.0.1:8090 --dir=/srv/shirin/pb_data --hooksDir=/srv/shirin/site/pb/pb_hooks --migrationsDir=/srv/shirin/site/pb/pb_migrations
+# Слушает только 127.0.0.1: снаружи к PocketBase можно попасть лишь через Caddy (и только по белому списку путей).
+# --origins: браузерные запросы к API разрешены только со страниц shirin.day.
+ExecStart=/srv/shirin/pocketbase serve --http=127.0.0.1:8090 --dir=/srv/shirin/pb_data --hooksDir=/srv/shirin/site/pb/pb_hooks --migrationsDir=/srv/shirin/site/pb/pb_migrations --hooksWatch=false --origins=https://shirin.day
 Restart=always
 RestartSec=5
 LimitNOFILE=4096
+UMask=0077
+
+# Песочница: процесс может писать только в pb_data, не видит /home, не получает новых прав
 NoNewPrivileges=true
 ProtectSystem=strict
 ReadWritePaths=/srv/shirin/pb_data
+ProtectHome=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 
 [Install]
 WantedBy=multi-user.target

@@ -1,80 +1,203 @@
-# Shirin — туған күнге арналған онлайн құттықтау
+# Shirin — онлайн-поздравления с днём рождения
 
-Сервис: үлгіні таңдау → есім мен тілекті жазу → алдын ала көру → сілтемені жіберу.
-Интерфейс қазақ тілінде, тек туған күн құттықтаулары. Тіркелу мен төлем жоқ.
+Сайт: выбрать шаблон → написать имя и пожелание → войти через Google → получить ссылку и отправить её.
+Интерфейс сайта на казахском, админка на русском. Получателю поздравления входить не нужно.
 
-## Құрылым
+## Что где лежит
 
-| Файл | Не істейді |
+| Файл / папка | Что это |
 |---|---|
-| `index.html` | Басты бет |
-| `create.html` | Редактор: үлгі, есім, мәтін, алдын ала көру, бөлісу |
-| `g.html` | Құттықтау беті: конверт ашылады (`/g/<id>`) |
-| `privacy.html`, `terms.html` | Құжаттар |
-| `assets/css/shirin.css` | Дизайн-жүйе: түстер, шрифттер, 8px аралық, түймелер |
-| `assets/css/card.css`, `assets/js/templates.js` | 6 үлгі және карточка компоненті |
-| `assets/js/app.js` | Сақтау/жүктеу, тексеру, аналитика |
-| `pb/pb_migrations/` | Дерекқор құрылымы, жылдамдық шектеуі, резервтік көшірме |
-| `pb/pb_hooks/` | Сервер маршруттары (`/api/shirin/...`) |
-| `deploy/` | Caddy және systemd |
+| `index.html` | Главная страница |
+| `create.html` | Редактор поздравления (вход через Google нужен только для сохранения) |
+| `g.html` | Страница поздравления: конверт открывается (`/g/<id>`) |
+| `my.html` | «Менің құттықтауларым»: свои поздравления, выход, удаление аккаунта |
+| `auth.html` | Возврат после входа через Google |
+| `admin.html` | Админка (`/admin`) |
+| `privacy.html`, `terms.html` | Политика конфиденциальности и правила |
+| `assets/js/app.js` | Общий модуль: вход, запросы к серверу, проверка текста, аналитика |
+| `assets/js/page-*.js`, `assets/js/admin.js` | Скрипты страниц |
+| `assets/css/` | Дизайн: `shirin.css` (общий), `card.css` (открытки), `admin.css` |
+| `pb/pb_migrations/` | Структура базы, лимиты запросов, бэкапы |
+| `pb/pb_hooks/` | Серверная логика (`/api/shirin/...`) |
+| `deploy/` | Caddy, служба systemd, скрипт установки, шаблон секретов |
+| `tests/` | Автоматические тесты (65 штук) |
+| `design/incoming/` | Исходные картинки (пока не используются) |
 
-Ескі нұсқалар (`card.html`, `assets/saroy|gul|sham|cake|balloons`) сақталған, бірақ беттерден сілтеме жоқ.
+Старые работы (`card.html`, `assets/saroy|gul|sham|cake|balloons`) сохранены, но со страниц на них ссылок нет.
 
-## Сақтаудың екі режимі
+## Как устроена защита
 
-- **Сервер** (`shirin.day`, `shirin.kz`, жергілікті PocketBase `:8090`): құттықтау PocketBase-те сақталады, сілтеме қысқа — `https://shirin.day/g/<id>`.
-- **Сілтеме ішінде** (GitHub Pages сияқты статикалық хостинг): сервер жоқ, құттықтау сілтеменің өзіне жазылады (`g.html#d=…`). Сілтеме кез келген құрылғыда ашылады, бірақ ұзын. Шағым мен аналитика бұл режимде жұмыс істемейді.
+- **Паролей нет вообще.** Клиенты и администратор входят только через Google, подбирать нечего.
+- **Администратор — только Gmail из списка на сервере** (`/etc/shirin/shirin.env`, строка `SHIRIN_ADMIN_EMAILS`). Этого списка нет ни в коде, ни в базе, через сайт его не изменить. Всем остальным адреса админки отвечают «не найдено».
+- **Служебная панель PocketBase (`/_/`) закрыта из интернета.** Открыть её можно только со своего компьютера через SSH-туннель (ниже).
+- **Caddy пропускает к серверу только пути, нужные сайту.** Всё остальное (`/api/collections/...`, `/api/settings`, вход суперпользователя и т. д.) получает 404. Запросы больше 64 КБ отклоняются.
+- **Клиент не может изменить свою запись:** снять блокировку, подставить чужой email, стать админом. При блокировке все сессии пользователя сразу закрываются.
+- **Ограничение частоты запросов** с одного IP и не больше 30 поздравлений в сутки на аккаунт.
+- **Строгий CSP:** на страницах выполняются только наши файлы скриптов, встроенный код запрещён. Пользовательский текст никогда не вставляется как HTML.
+- **Каждое действие администратора пишется в журнал** (раздел «Журнал» в админке).
+- **Сервер:** firewall (открыты только 22, 80, 443), fail2ban, автоматические обновления безопасности, вход по SSH только по ключу. PocketBase работает в песочнице systemd от отдельного пользователя и может писать только в свою папку с базой.
+- **HTTPS:** бесплатный сертификат Let's Encrypt, Caddy получает и продлевает его сам. **Покупать сертификат не нужно** — платный шифрует точно так же.
 
-## Жергілікті іске қосу
+Тексты политики и правил перед запуском желательно показать юристу в Казахстане.
 
-PocketBase v0.40.6 (немесе v0.23+ кез келгені):
+---
 
+## Запуск на сервере — шаг за шагом
+
+### 1. Сервер
+На serverspace.kz создайте сервер:
+- **Образ:** Ubuntu 24.04.
+- **Локация:** Алматы (данные по закону должны быть в Казахстане).
+- **Конфигурация:** 1 vCPU, 1–2 ГБ памяти и 20–25 ГБ диска для начала достаточно.
+- **SSH-ключ:** добавьте при создании (следующий шаг).
+
+### 2. SSH-ключ (вместо пароля)
+На своём компьютере (Windows: PowerShell, Mac: Терминал):
 ```bash
+ssh-keygen -t ed25519
+```
+Нажмите Enter на все вопросы. Затем покажите публичный ключ:
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+Скопируйте эту строку в панель Serverspace (SSH-ключи) при создании сервера. Вход на сервер:
+```bash
+ssh root@IP-СЕРВЕРА
+```
+
+### 3. Домен
+У регистратора доменов создайте A-записи на IP сервера:
+- `shirin.day` и `www.shirin.day`;
+- `shirin.kz` и `www.shirin.kz`.
+
+Обновление занимает от нескольких минут до часа.
+
+### 4. Файлы сайта на сервер
+**Вариант А — архив.** Скачайте проект ZIP-архивом и отправьте на сервер:
+```bash
+scp shirin.zip root@IP-СЕРВЕРА:/root/
+```
+На сервере распакуйте:
+```bash
+apt-get install -y unzip && unzip shirin.zip -d /root/shirin
+```
+
+**Вариант Б — git** (если репозиторий остаётся на GitHub):
+```bash
+git clone https://github.com/ВЛАДЕЛЕЦ/shirin.git /root/shirin
+```
+Для приватного репозитория понадобится токен GitHub.
+
+### 5. Установка
+```bash
+cd /root/shirin && sudo bash deploy/install.sh
+```
+Скрипт сам поставит всё нужное и в конце покажет, что ещё не заполнено.
+
+### 6. Ключи Google
+1. Откройте console.cloud.google.com и создайте проект **Shirin**.
+2. **APIs & Services → OAuth consent screen:**
+   - тип External;
+   - название Shirin и ваш email;
+   - Authorized domains: `shirin.day`;
+   - разрешения только `email`, `profile`, `openid`;
+   - затем **Publish app** (статус In production).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID:**
+   - тип **Web application**;
+   - Authorized JavaScript origins: `https://shirin.day`;
+   - Authorized redirect URIs: `https://shirin.day/auth.html`.
+4. Скопируйте **Client ID** и **Client secret**.
+
+### 7. Секреты
+Откройте файл секретов:
+```bash
+sudo nano /etc/shirin/shirin.env
+```
+Впишите значения:
+```
+GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=...
+SHIRIN_ADMIN_EMAILS=ваш@gmail.com
+```
+Сохраните (Ctrl+O, Enter, Ctrl+X) и перезапустите:
+```bash
+sudo systemctl restart shirin-pb
+```
+
+### 8. Проверка
+- Откройте https://shirin.day и создайте поздравление: войдите через Google и отправьте ссылку себе.
+- Откройте https://shirin.day/admin и войдите тем Gmail, что вписан в `SHIRIN_ADMIN_EMAILS`.
+- В своём Google-аккаунте **включите двухэтапную проверку** (myaccount.google.com → Безопасность).
+
+---
+
+## Обслуживание
+
+**Обновить сайт:** загрузите новые файлы (шаг 4) и снова запустите `sudo bash deploy/install.sh`. База и секреты не трогаются.
+
+**Бэкапы** делаются автоматически каждый день в 03:30 по Алматы, хранятся 14 последних в `/srv/shirin/pb_data/backups`. Скачать к себе:
+```bash
+scp root@IP-СЕРВЕРА:/srv/shirin/pb_data/backups/*.zip .
+```
+Копии храните тоже в Казахстане.
+
+**Служебная панель PocketBase** нужна редко, например для восстановления из бэкапа. Один раз создайте суперпользователя с длинным паролем:
+```bash
+sudo -u shirin /srv/shirin/pocketbase superuser upsert you@example.com 'ДЛИННЫЙ-ПАРОЛЬ' --dir=/srv/shirin/pb_data
+```
+Откройте туннель со своего компьютера:
+```bash
+ssh -L 8090:127.0.0.1:8090 root@IP-СЕРВЕРА
+```
+Пока туннель открыт, панель доступна в браузере: http://127.0.0.1:8090/_/
+
+**Логи:**
+```bash
+sudo journalctl -u shirin-pb -n 100
+```
+```bash
+sudo journalctl -u caddy -n 100
+```
+
+**Добавить или убрать администратора:** измените `SHIRIN_ADMIN_EMAILS` в `/etc/shirin/shirin.env`, затем `sudo systemctl restart shirin-pb`.
+
+---
+
+## Для разработчика
+
+### Два режима работы
+- **С сервером** (shirin.day, shirin.kz или локально на порту 8090). Это вход через Google, короткие ссылки `/g/<id>`, жалобы, аналитика и админка.
+- **Без сервера** (любой статический хостинг, например GitHub Pages). Это демо: поздравление хранится в самой ссылке (`g.html#d=…`), входа, жалоб и админки нет.
+
+### Запуск локально
+Нужен PocketBase v0.40.6:
+```bash
+GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... SHIRIN_ADMIN_EMAILS=you@gmail.com \
 ./pocketbase serve --http=127.0.0.1:8090 --dir=./pb_data \
   --hooksDir=./pb/pb_hooks --migrationsDir=./pb/pb_migrations --publicDir=.
 ```
+Сайт будет на http://127.0.0.1:8090/index.html. Для входа через Google добавьте в настройках OAuth-клиента redirect URI `http://127.0.0.1:8090/auth.html`.
 
-Ашыңыз: `http://127.0.0.1:8090/index.html`. Әкімші: `http://127.0.0.1:8090/_/`.
+### Тесты
+```bash
+PB_BIN=/путь/к/pocketbase CADDY_BIN=/путь/к/caddy node --test --test-concurrency=1 tests/*.test.mjs
+```
+Набор тестов:
+- `api.test.mjs`: сервер, вход через имитацию Google, права, блокировки, лимиты;
+- `ui-*.test.mjs`: браузер (Playwright) с теми же заголовками, что даёт Caddy;
+- `caddy.test.mjs`: настоящий Caddy с `deploy/Caddyfile`. Без `CADDY_BIN` пропускается.
 
-## Серверге орнату (Serverspace, Алматы, Ubuntu)
+### Аналитика
+События хранятся в коллекции `events`, без имён, текстов и IP:
 
-1. Пайдаланушы мен папкалар:
-   ```bash
-   sudo useradd --system --home /srv/shirin shirin && sudo mkdir -p /srv/shirin/pb_data && sudo chown -R shirin: /srv/shirin
-   ```
-2. Сайт файлдары: `/srv/shirin/site` (осы репозиторий).
-3. PocketBase: github.com/pocketbase/pocketbase/releases → `linux_amd64` → `/srv/shirin/pocketbase`.
-4. Қызмет: `sudo cp deploy/shirin-pb.service /etc/systemd/system/ && sudo systemctl enable --now shirin-pb`.
-5. Әкімші: `sudo -u shirin /srv/shirin/pocketbase superuser upsert EMAIL ҚҰПИЯСӨЗ --dir=/srv/shirin/pb_data`.
-6. Caddy: `sudo apt install caddy`, `deploy/Caddyfile` → `/etc/caddy/Caddyfile`, `sudo systemctl reload caddy`.
-7. DNS: `shirin.day`, `www.shirin.day`, `shirin.kz`, `www.shirin.kz` → сервер IP (A жазба).
-
-Миграция өзі қосады: жылдамдық шектеуі (бір IP-ден минутына 8 құттықтау), күнделікті резервтік көшірме 03:30 Алматы (14 данасы сақталады, `pb_data/backups`), Caddy артындағы нақты IP. Резервтік көшірмені басқа серверге де (Қазақстан ішінде) көшіріп тұру ұсынылады.
-
-## Модерация
-
-Әкімші панелі → `greetings` → жазбада `hidden = true` → сілтеме «Құттықтау табылмады» көрсетеді.
-Шағымдар: `reports` (құттықтауға сілтемесімен, `status`: new / reviewed).
-
-## Аналитика
-
-Оқиғалар `events` жиынында сақталады. Есімдер, құттықтау мәтіндері, IP сақталмайды.
-
-| Оқиға | Қашан |
+| Событие | Когда |
 |---|---|
-| `home_view` | Басты бет ашылды |
-| `cta_click` | «Құттықтау жасау» басылды (`place`: header / hero / final) |
-| `template_select` | Үлгі таңдалды (`place`: home / editor) |
-| `create_start` | Редакторда алғашқы өзгеріс жасалды |
-| `create_complete` | Құттықтау сақталды |
-| `share_click` | Бөлісу түймесі басылды (`channel`: whatsapp / copy / native) — жеткізілгенін білдірмейді |
-| `greeting_view` | Құттықтау беті ашылды (`place=preview` — автордың өзі «Ашып көру» арқылы) |
+| `home_view` | открыта главная |
+| `cta_click` | нажата «Құттықтау жасау» (`place`: header / hero / final) |
+| `template_select` | выбран шаблон (`place`: home / editor) |
+| `create_start` | первое изменение в редакторе |
+| `create_complete` | поздравление сохранено |
+| `share_click` | нажата кнопка «отправить» (`channel`: whatsapp / copy / native / story_share / story_save) |
+| `greeting_view` | открыта страница поздравления (`place=preview` — автор смотрит сам) |
 
-Конверсиялар (тек әкімші): `GET /api/shirin/stats?days=30`, `Authorization: <superuser token>`.
-
-- `visitor_to_creator` — басты бетті ашқан сессиялардың қаншасы құттықтау жасады
-- `creation_completion` — өңдеуді бастағандардың қаншасы аяқтады
-- `share_click` — жасағандардың қаншасы бөлісу түймесін басты
-- `greeting_view` — жасалған құттықтаулардың қаншасы басқа адамда ашылды
-
-Сессия — `sessionStorage`-дегі кездейсоқ белгі (бір бет қойындысы), адамды анықтамайды.
+Конверсии показаны в админке (раздел «Обзор»).
