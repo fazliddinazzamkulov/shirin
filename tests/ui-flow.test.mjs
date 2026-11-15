@@ -141,3 +141,17 @@ test("create: paused site shows the pause notice", async () => {
   await pb.req("POST", "/api/shirin/admin/settings", { paused: false }, { token: owner.token });
   await c.close();
 });
+
+test("header: «Кіру» with Google icon signs in from the home page, then turns into «Кабинет»", async () => {
+  const { c, page, problems } = await ctx();
+  await page.goto(site.url + "/");
+  await page.waitForSelector(".site-header [data-login]:not([hidden])");
+  assert.match(await page.locator(".site-header [data-login]").innerText(), /Кіру/);
+  assert.equal(await page.locator(".site-header .btn-primary").count(), 0);
+  google.next = "ben";
+  await page.click(".site-header [data-login]");
+  await page.waitForSelector(".site-header [data-auth-link]:not([hidden])");
+  assert.equal(await page.locator(".site-header [data-login]").isVisible(), false);
+  assert.deepEqual(problems, []);
+  await c.close();
+});

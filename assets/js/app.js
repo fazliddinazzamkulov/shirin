@@ -183,10 +183,20 @@
   /* Үстіңгі жолақтың сызығы айналдырғанда */
   addEventListener("scroll", () => { const h = document.querySelector(".site-header"); if (h) h.classList.toggle("scrolled", scrollY > 8); }, { passive:true });
 
-  /* «Кабинет» сілтемесі — тек кірген пайдаланушыға */
+  /* Үстіңгі жолақ: кірмеген — «Кіру», кірген — «Кабинет» */
   addEventListener("DOMContentLoaded", () => {
     const on = !!(API && auth.user());
     document.querySelectorAll("[data-auth-link]").forEach(el => { el.hidden = !on; });
+    document.querySelectorAll("[data-login]").forEach(el => { el.hidden = on; });
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest("[data-login]");
+    if (!b) return;
+    if (!API) return toast("Кіру shirin.day сайтында жұмыс істейді");
+    if (auth.isInApp()) return toast("Google арқылы кіру үшін сайтты Chrome немесе Safari-де ашыңыз");
+    b.disabled = true;
+    try { await auth.login(location.pathname + location.search); }
+    catch(err){ b.disabled = false; toast("Google арқылы кіру әзірге қолжетімсіз. Кейінірек қайталаңыз."); }
   });
 
   window.SHIRIN = { API, PROD, LIMITS, REDIRECT, greetingUrl, validate, saveGreeting, loadGreeting, track, toast, auth, api };

@@ -73,7 +73,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- Логотип ---------- */
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--burgundy)}
-.logo svg{width:34px;height:34px;flex:none}
+.logo svg{width:38px;height:38px;flex:none}
 .logo span{font:600 32px/1 var(--serif);letter-spacing:.005em}
 .logo.sm svg{width:28px;height:28px}
 .logo.sm span{font-size:27px}
@@ -155,3 +155,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .whoami b{font-weight:600;color:var(--ink)}
 .linklike{padding:4px;border:0;background:none;font:inherit;color:var(--burgundy);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:480px){.site-header .hdr-link span{display:none}.site-header .hdr-link svg{width:24px;height:24px}}
+.site-header .hdr-login{gap:8px;padding:0 18px}
+.site-header .hdr-login svg{width:18px;height:18px}
+.site-header .hdr-link + .hdr-login{margin-left:var(--s2)}
+@media (max-width:760px){.site-header .hdr-login{min-height:42px;padding:0 16px;font-size:14.5px}}

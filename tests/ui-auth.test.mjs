@@ -12,7 +12,7 @@ function loadApp(href = "https://shirin.day/create.html") {
   const window = {};
   const ctx = {
     window, location: { hostname: u.hostname, port: u.port, href: u.href, origin: u.origin, pathname: u.pathname, search: u.search, hash: u.hash },
-    document: { querySelector: () => null, querySelectorAll: () => [] },
+    document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {} },
     addEventListener() {}, navigator: { userAgent: "" }, localStorage: storage, sessionStorage: storage,
     URL, URLSearchParams, TextEncoder, TextDecoder, btoa, atob, crypto: globalThis.crypto, console, setTimeout, clearTimeout,
   };

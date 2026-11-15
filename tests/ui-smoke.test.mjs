@@ -95,3 +95,12 @@ test("bordo: stories greeting — open seal, swipe through, blow candles, final 
   assert.deepEqual(real(problems), []);
   await g.close(); await page.close();
 });
+
+test("header (demo without server): «Кіру» explains that sign-in works on shirin.day", async () => {
+  const { page, problems } = await open("/");
+  await page.click(".site-header [data-login]");
+  await page.waitForSelector(".toast.show");
+  assert.match(await page.locator(".toast").innerText(), /shirin\.day/);
+  assert.deepEqual(real(problems), []);
+  await page.close();
+});
