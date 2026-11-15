@@ -125,8 +125,9 @@
     }
     slides.forEach((s, i) => s.setAttribute("aria-hidden", String(i !== 0)));
 
-    /* Конверт: мөрді басу */
+    /* Конверт: мөрді басу — әуен де осы сәтте қосылады (басу — пайдаланушы әрекеті, браузер рұқсат етеді) */
     $(".bd-seal").addEventListener("click", () => {
+      playMusic(true);
       $(".s-cover").classList.add("opening");
       setTimeout(() => go(1), calm ? 0 : 950);
     });
@@ -174,12 +175,17 @@
     $(".js-story").addEventListener("click", () => window.SHIRIN_STORY && SHIRIN_STORY.open(data));
     if (o.onReport){ const r = $(".bd-report"); r.hidden = false; r.addEventListener("click", o.onReport); }
 
-    /* Әуен: тек түймені басқанда */
+    /* Әуен: мөрді басқанда өзі қосылады, ♪ түймесімен өшіріледі */
     const audio = document.getElementById("music"), mb = $(".bd-music");
+    function playMusic(quiet){
+      if (!audio || !audio.paused) return;
+      audio.volume = 0.8;
+      audio.play().then(() => mb.setAttribute("aria-pressed", "true")).catch(() => { if (!quiet) SHIRIN.toast("Әуенді қосу мүмкін болмады"); });
+    }
     if (!audio) mb.hidden = true;
     else {
       mb.addEventListener("click", () => {
-        if (audio.paused) audio.play().then(() => mb.setAttribute("aria-pressed", "true")).catch(() => SHIRIN.toast("Әуенді қосу мүмкін болмады"));
+        if (audio.paused) playMusic();
         else { audio.pause(); mb.setAttribute("aria-pressed", "false"); }
       });
       document.addEventListener("visibilitychange", () => { if (document.hidden && !audio.paused){ audio.pause(); mb.setAttribute("aria-pressed", "false"); } });

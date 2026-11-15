@@ -81,6 +81,8 @@ test("bordo: stories greeting — open seal, swipe through, blow candles, final 
   await g.click(".bd-seal");
   await g.waitForSelector(".bd .s-name.on");
   assert.equal((await g.locator(".bd-name").innerText()).trim(), "Мадина");
+  await g.waitForSelector('.bd-music[aria-pressed="true"]');          // музыка включилась от нажатия на печать
+  assert.equal(await g.evaluate(() => document.getElementById("music").paused), false);
   await g.click(".bd-hint"); await g.waitForSelector(".bd .s-msg.on");
   assert.match(await g.locator(".bd-note").innerText(), /Әсем/);
   await g.click(".bd-hint"); await g.waitForSelector(".bd .s-wish.on");
