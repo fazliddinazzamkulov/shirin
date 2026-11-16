@@ -23,7 +23,14 @@
 /* ---------- Google кілттері ортадан (env), әр іске қосылғанда ---------- */
 onBootstrap((e) => {
   e.next();
-  require(`${__hooks}/shirin.js`).syncGoogle(e.app);
+  const lib = require(`${__hooks}/shirin.js`);
+  lib.syncGoogle(e.app);
+  lib.cleanupStatus(e.app);
+});
+
+/* Күн сайын 03:00 (Алматы, UTC+5) — ескі статус суреттерін өшіру */
+cronAdd("shirin_status_cleanup", "0 22 * * *", () => {
+  require(`${__hooks}/shirin.js`).cleanupStatus($app);
 });
 
 /* ---------- Google арқылы кіру: тек google, тек расталған email, клиенттің өрістері елеусіз ---------- */

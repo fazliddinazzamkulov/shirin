@@ -105,7 +105,7 @@
   function show(id){ GATES.forEach(g => { $("#" + g).hidden = g !== id; }); $("#stTools").hidden = !!id; }
   async function gate(){
     if (!SHIRIN.API) return show(null);
-    $("#stNote").textContent = "Дайын сурет модерация үшін Қазақстандағы серверде сақталады. Фото жүктей отырып, суреттегі адам қарсы емес екенін растайсыз.";
+    $("#stNote").textContent = "Дайын сурет модерация үшін Қазақстандағы серверде 90 күн сақталады. Фото жүктей отырып, суреттегі адам қарсы емес екенін растайсыз.";
     const out = () => show(SHIRIN.auth.isInApp() ? "stInApp" : "stLogin");
     if (!SHIRIN.auth.user()) return out();
     await SHIRIN.auth.refresh();

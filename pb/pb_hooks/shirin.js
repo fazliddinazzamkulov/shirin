@@ -157,6 +157,26 @@ function syncGoogle(app) {
   console.log(want ? "shirin: Google sign-in configured" : "shirin: Google sign-in disabled (GOOGLE_CLIENT_ID/SECRET not set)");
 }
 
+/* ---------- Статус суреттерін сақтау мерзімі ---------- */
+/* SHIRIN_STATUS_DAYS (әдепкі 90): одан ескі суреттер файлдарымен бірге өшіріледі */
+function statusDays() {
+  const v = parseInt(String($os.getenv("SHIRIN_STATUS_DAYS") || ""), 10);
+  return isNaN(v) || v < 0 ? 90 : v;
+}
+function cleanupStatus(app) {
+  const days = statusDays();
+  let removed = 0;
+  try {
+    for (let round = 0; round < 20; round++) {
+      const old = app.findRecordsByFilter("status_images", "created < {:cut}", "created", 200, 0, { cut: nowMinus(days * 864e5) });
+      if (!old.length) break;
+      for (const r of old) { app.delete(r); removed++; }
+    }
+  } catch (err) { if (String(err).indexOf("no such table") < 0 && String(err).indexOf("missing") < 0) console.log("shirin: status cleanup failed:", err); }
+  if (removed) console.log(`shirin: deleted ${removed} status pictures older than ${days} days`);
+  return removed;
+}
+
 /* ---------- Көмекшілер ---------- */
 const ID_RE = /^[a-z0-9]{10,24}$/;
 const PER_PAGE = 30;
@@ -213,6 +233,6 @@ const nowMinus = (ms) => new Date(Date.now() - ms).toISOString().replace("T", " 
 
 module.exports = {
   validate, cleanEvent, fakeId, stats, TEMPLATES, LIMITS,
-  adminEmails, isAdmin, requireAdmin, log, site, setSite, syncGoogle,
+  adminEmails, isAdmin, requireAdmin, log, site, setSite, syncGoogle, statusDays, cleanupStatus,
   ID_RE, pageArg, likeArg, sqlRows, findByIds, userOut, greetingOut, paged, nowMinus,
 };

@@ -460,6 +460,18 @@ test("status: admin deletes a picture; it is logged", async () => {
   assert.ok(log.data.items.some((x) => x.action === "status.delete" && x.target === r.data.id));
 });
 
+test("status: pictures older than SHIRIN_STATUS_DAYS are deleted automatically", async () => {
+  const r = await upload(bob.token);
+  assert.equal(r.status, 201);
+  assert.equal((await pb.su("GET", `/api/collections/status_images/records/${r.data.id}`)).status, 200);
+  await pb.stop();
+  await pb.start({ ...ENV, SHIRIN_STATUS_DAYS: "0" });      // очистка выполняется и при запуске, и раз в сутки
+  await pb.pointGoogleTo(google.base);
+  assert.equal((await pb.su("GET", `/api/collections/status_images/records/${r.data.id}`)).status, 404);
+  const g = await create(alice, { recipient: "Қалады" });
+  assert.equal(g.status, 201, "greetings are not touched");
+});
+
 /* Последним: перезапуск с другим списком админов */
 test("admin: removed from allowlist → 404", async () => {
   await pb.stop();
