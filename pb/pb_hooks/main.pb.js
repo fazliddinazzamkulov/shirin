@@ -178,6 +178,7 @@ routerAdd("GET", "/api/shirin/admin/overview", (e) => {
     hidden: $app.countRecords("greetings", $dbx.hashExp({ hidden: true })),
     reports_new: $app.countRecords("reports", $dbx.hashExp({ status: "new" })),
     blocked: $app.countRecords("users", $dbx.hashExp({ blocked: true })),
+    status_images: $app.countRecords("status_images"),
   };
   out.paused = lib.site().paused;
   return e.json(200, out);
@@ -340,4 +341,85 @@ routerAdd("POST", "/api/shirin/admin/settings", (e) => {
   const next = lib.setSite({ paused: body.paused === true });
   lib.log(admin, "settings.update", "site", next.paused ? "paused" : "open");
   return e.json(200, next);
+});
+
+/* ======================= Статусқа арналған суреттер ======================= */
+
+/* Пайдаланушы дайын суретті жібереді (multipart: image, lang, design) */
+routerAdd("POST", "/api/shirin/status", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const u = e.auth;
+  if (u.getBool("blocked")) return e.json(403, { message: "blocked" });
+  if (!u.getString("consent_at")) return e.json(403, { message: "consent" });
+  if (lib.site().paused) return e.json(403, { message: "paused" });
+
+  const lang = String(e.request.formValue("lang") || "");
+  const design = String(e.request.formValue("design") || "");
+  if (["kk", "ru", "en"].indexOf(lang) < 0 || ["full", "frame"].indexOf(design) < 0) return e.json(400, { message: "invalid" });
+
+  let files = [];
+  try { files = e.findUploadedFiles("image"); } catch (_) {}
+  if (!files || files.length !== 1) return e.json(400, { message: "no_image" });
+
+  const today = $app.countRecords("status_images", $dbx.hashExp({ author: u.id }), $dbx.exp("created >= {:since}", { since: lib.nowMinus(864e5) }));
+  if (today >= 50) return e.json(429, { message: "daily_limit" });
+
+  const rec = new Record($app.findCollectionByNameOrId("status_images"));
+  rec.set("author", u.id);
+  rec.set("lang", lang);
+  rec.set("design", design);
+  rec.set("image", files[0]);
+  try { $app.save(rec); }                 // PocketBase өзі тексереді: файл мазмұны шынымен JPEG, ≤ 3 МБ
+  catch (err) { return e.json(400, { message: "invalid_image" }); }
+  return e.json(201, { id: rec.id });
+}, $apis.requireAuth("users"));
+
+routerAdd("GET", "/api/shirin/admin/status", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  lib.requireAdmin(e);
+  const q = e.requestInfo().query;
+  const where = [], params = {};
+  if (q.author && lib.ID_RE.test(q.author)) { where.push("t.author = {:author}"); params.author = q.author; }
+  const p = lib.paged("FROM status_images t" + (where.length ? " WHERE " + where.join(" AND ") : ""), params, lib.pageArg(q));
+  const items = lib.findByIds("status_images", p.ids).map((r) => {
+    let author = null;
+    try { const a = $app.findRecordById("users", r.getString("author")); author = { id: a.id, name: a.getString("name"), email: a.email(), blocked: a.getBool("blocked") }; } catch (_) {}
+    return { id: r.id, created: r.getString("created"), lang: r.getString("lang"), design: r.getString("design"), author };
+  });
+  return e.json(200, { items, page: p.page, totalPages: p.totalPages, totalItems: p.totalItems });
+});
+
+/* Суретті тек әкімшіге беру (?thumb=1 — кішірейтілген нұсқа) */
+routerAdd("GET", "/api/shirin/admin/status/{id}/image", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  lib.requireAdmin(e);
+  let rec;
+  try { rec = $app.findRecordById("status_images", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
+  const name = rec.getString("image");
+  if (!name) return e.json(404, { message: "not found" });
+  const base = rec.baseFilesPath();
+  let key = base + "/" + name;
+  const fsys = $app.newFilesystem();
+  try {
+    if (e.requestInfo().query.thumb === "1") {
+      const tkey = base + "/thumbs_" + name + "/270x480_" + name;
+      if (!fsys.exists(tkey)) fsys.createThumb(key, tkey, "270x480");
+      key = tkey;
+    }
+    e.response.header().set("Cache-Control", "private, no-store");
+    e.response.header().set("X-Robots-Tag", "noindex, nofollow");
+    fsys.serve(e.response, e.request, key, "status.jpg");
+  } finally {
+    fsys.close();
+  }
+});
+
+routerAdd("DELETE", "/api/shirin/admin/status/{id}", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const admin = lib.requireAdmin(e);
+  let rec;
+  try { rec = $app.findRecordById("status_images", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
+  $app.delete(rec);
+  lib.log(admin, "status.delete", rec.id, "");
+  return e.json(200, { ok: true });
 });

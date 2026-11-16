@@ -13,6 +13,7 @@ const PROFILES = {
   owner: { sub: "g-owner", name: "Owner", email: "owner@example.com", email_verified: true },
   aru:   { sub: "g-aru",   name: "Аружан", email: "aru@example.com",  email_verified: true },
   ben:   { sub: "g-ben",   name: "Бекзат", email: "ben@example.com",  email_verified: true },
+  cem:   { sub: "g-cem",   name: "Жәмила", email: "cem@example.com",  email_verified: true },
 };
 const IG_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0.0";
 
@@ -152,6 +153,35 @@ test("header: «Кіру» with Google icon signs in from the home page, then tu
   await page.click(".site-header [data-login]");
   await page.waitForSelector(".site-header [data-auth-link]:not([hidden])");
   assert.equal(await page.locator(".site-header [data-login]").isVisible(), false);
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
+test("status page: sign-in and consent first; saving uploads the picture for the admin", async () => {
+  const { c, page, problems } = await ctx();
+  await page.goto(site.url + "/status.html");
+  await page.waitForSelector("#stLogin:not([hidden])");
+  assert.equal(await page.locator("#stTools").isVisible(), false);
+  google.next = "cem";
+  await page.click("#stLogin .js-login");
+  await page.waitForSelector("#stConsent:not([hidden])");
+  await page.click("#stConsentBtn");
+  await page.waitForSelector("#stTools:not([hidden])");
+  await page.setInputFiles("#photo", "tests/fixtures/status.jpg");
+  await page.waitForSelector("#stCanvas[data-ready='1']");
+  await page.click('#stLang [data-lang="ru"]');
+  const dl = page.waitForEvent("download");
+  await page.click("#stSave");
+  await dl;
+  const list = await pb.req("GET", "/api/shirin/admin/status", undefined, { token: owner.token });
+  const mine = list.data.items.filter((x) => x.author && x.author.email === "cem@example.com");
+  assert.equal(mine.length, 1);
+  assert.equal(mine[0].lang, "ru");
+  const dl2 = page.waitForEvent("download");
+  await page.click("#stSave");                       // та же картинка — второй раз не загружается
+  await dl2;
+  const again = await pb.req("GET", "/api/shirin/admin/status", undefined, { token: owner.token });
+  assert.equal(again.data.items.filter((x) => x.author && x.author.email === "cem@example.com").length, 1);
   assert.deepEqual(problems, []);
   await c.close();
 });

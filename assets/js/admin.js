@@ -37,9 +37,9 @@
     "greeting.hide":"Скрыл поздравление", "greeting.unhide":"Вернул поздравление", "greeting.delete":"Удалил поздравление",
     "user.block":"Заблокировал пользователя", "user.unblock":"Разблокировал пользователя",
     "report.hide":"Жалоба: скрыл поздравление", "report.block":"Жалоба: заблокировал автора", "report.dismiss":"Отклонил жалобу",
-    "settings.update":"Изменил настройки"
+    "settings.update":"Изменил настройки", "status.delete":"Удалил картинку статуса"
   };
-  const TITLES = { overview:"Обзор", greetings:"Поздравления", users:"Пользователи", reports:"Жалобы", log:"Журнал", settings:"Настройки" };
+  const TITLES = { overview:"Обзор", greetings:"Поздравления", users:"Пользователи", reports:"Жалобы", status:"Картинки для статуса", log:"Журнал", settings:"Настройки" };
   const ERRORS = { cannot_block_admin:"Администратора заблокировать нельзя", no_author:"У этого поздравления нет автора" };
 
   const state = {
@@ -47,7 +47,8 @@
     g: { q:"", filter:"all", page:1, author:"", authorLabel:"" },
     u: { q:"", filter:"all", page:1 },
     r: { status:"new", page:1 },
-    l: { page:1 }
+    l: { page:1 },
+    s: { page:1 }
   };
 
   /* ---------- Экраны ---------- */
@@ -163,7 +164,8 @@
       kpi("greetings", "Поздравлений", t.greetings, "#greetings"),
       kpi("reports_new", "Новых жалоб", t.reports_new, "#reports"),
       kpi("hidden", "Скрыто", t.hidden),
-      kpi("blocked", "Заблокировано", t.blocked)
+      kpi("blocked", "Заблокировано", t.blocked),
+      kpi("status_images", "Картинок для статуса", t.status_images, "#status")
     );
     const rp = d.rates_percent || {};
     $("#oRates").replaceChildren(
@@ -390,7 +392,72 @@
     SHIRIN.toast(r.data.paused ? "Пауза включена" : "Создание поздравлений снова открыто");
   }));
 
-  const LOAD = { overview:loadOverview, greetings:loadGreetings, users:loadUsers, reports:loadReports, log:loadLog, settings:loadSettings };
+  /* ======================= Картинки для статуса ======================= */
+  const LANGS = { kk:"Қазақша", ru:"Русский", en:"English" }, DESIGNS = { full:"Толық фото", frame:"Ақ жиек" };
+  const urls = [];
+  /* Картинку можно получить только с токеном администратора → загружаем через fetch и показываем как blob */
+  async function imageUrl(id, thumb){
+    const r = await fetch(`${SHIRIN.API}/admin/status/${id}/image${thumb ? "?thumb=1" : ""}`, { headers:{ Authorization: SHIRIN.auth.token() } });
+    if (r.status === 404 || r.status === 401){ const chk = await SHIRIN.api("/admin/settings"); if (chk.status !== 200){ showDenied(); throw STOP; } }
+    if (!r.ok) return "";
+    const u = URL.createObjectURL(await r.blob()); urls.push(u); return u;
+  }
+  function sCard(it){
+    const img = h("img", { alt:"" });
+    const meta = h("figcaption", {}, h("b", { text: it.author ? it.author.email : "Автор удалён" }), h("span", { text: when(it.created, true) }), h("span", { text: `${LANGS[it.lang] || it.lang} · ${DESIGNS[it.design] || it.design}` }));
+    const card = h("figure", { class:"st-card", "data-id":it.id },
+      h("button", { class:"st-th js-open", type:"button", "aria-label":"Открыть", onclick: () => openStatus(it) }, img), meta,
+      h("button", { class:"btn btn-danger js-del", type:"button", onclick: () => sDelete(it) }, "Удалить"));
+    imageUrl(it.id, true).then(u => { if (u) img.src = u; }).catch(() => {});
+    return card;
+  }
+  const loadStatus = guard(async () => {
+    const st = state.s, grid = $("#sGrid");
+    urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    loading(grid); $("#sEmpty").hidden = true;
+    const r = await call(`/status?page=${st.page}`);
+    if (r.status !== 200){ grid.textContent = ""; return fail(r); }
+    grid.replaceChildren(...r.data.items.map(sCard));
+    $("#sEmpty").hidden = !!r.data.items.length;
+    pager($("#sPager"), r.data, p => { st.page = p; loadStatus(); });
+  });
+  let curS = null;
+  async function openStatus(it){
+    try {
+      curS = it;
+      const dlg = $("#sDlg"), img = $("#sDlg img");
+      img.removeAttribute("src");
+      const row = (k, v) => [h("dt", { text:k }), h("dd", { text:v })];
+      $("#sdDl").replaceChildren(
+        ...row("Автор", it.author ? `${it.author.name || "Без имени"} (${it.author.email})` : "удалён"),
+        ...row("Создано", when(it.created, true)),
+        ...row("Надпись", LANGS[it.lang] || it.lang), ...row("Оформление", DESIGNS[it.design] || it.design), ...row("ID", it.id));
+      $("#sDlg .js-block-author").hidden = !it.author || it.author.blocked;
+      if (!dlg.open) dlg.showModal();
+      const u = await imageUrl(it.id, false);
+      if (u){ img.src = u; $("#sDlg .js-download").href = u; }
+    } catch(e){ if (e !== STOP) console.error(e); }
+  }
+  const sDelete = guard(async (it) => {
+    if (!(await ask("Удалить эту картинку навсегда?", "Удалить", true))) return;
+    const r = await call(`/status/${it.id}`, { method:"DELETE" });
+    if (r.status !== 200) return fail(r);
+    SHIRIN.toast("Удалено");
+    if ($("#sDlg").open) $("#sDlg").close();
+    loadStatus();
+  });
+  $("#sDlg .js-delete").addEventListener("click", () => curS && sDelete(curS));
+  $("#sDlg .js-block-author").addEventListener("click", guard(async () => {
+    const it = curS; if (!it || !it.author) return;
+    if (!(await ask(`Заблокировать ${it.author.email}? Он сразу выйдет из аккаунта и не сможет войти.`, "Заблокировать", true))) return;
+    const r = await call(`/users/${it.author.id}/block`, { method:"POST", body:{} });
+    if (r.status !== 200) return fail(r);
+    SHIRIN.toast("Пользователь заблокирован"); $("#sDlg").close(); loadStatus();
+  }));
+  $("#sdClose").addEventListener("click", () => $("#sDlg").close());
+  $("#sDlg").addEventListener("click", e => { if (e.target === $("#sDlg")) $("#sDlg").close(); });
+
+  const LOAD = { overview:loadOverview, greetings:loadGreetings, users:loadUsers, reports:loadReports, status:loadStatus, log:loadLog, settings:loadSettings };
 
   /* ======================= Запуск ======================= */
   $("#adminLogin .js-login").addEventListener("click", async e => {

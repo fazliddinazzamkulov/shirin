@@ -87,7 +87,7 @@
     const url = URL.createObjectURL(f);
     try {
       const [img] = await Promise.all([loadImg(url), ready]);
-      st.img = img; st.zoom = 1; st.ox = st.oy = 0; $("#stZoom").value = "1";
+      st.img = img; st.imgId = (st.imgId || 0) + 1; st.zoom = 1; st.ox = st.oy = 0; $("#stZoom").value = "1";
       $("#stEmpty").hidden = true; $("#stZoom").disabled = false; $("#stSave").disabled = false;
       $("#stShare").disabled = false; $("#stPickText").textContent = "Басқа фото таңдау";
       render();
@@ -100,11 +100,65 @@
   canvas.addEventListener("pointermove", e => { if (!drag) return; st.ox = drag.ox + (e.clientX - drag.x) * drag.k; st.oy = drag.oy + (e.clientY - drag.y) * drag.k; render(); });
   ["pointerup", "pointercancel"].forEach(t => canvas.addEventListener(t, () => { drag = null; }));
 
+  /* ---------- Кіру / келісім (тек сервер режимінде) ---------- */
+  const GATES = ["stLogin", "stInApp", "stConsent", "stPaused", "stBlocked"];
+  function show(id){ GATES.forEach(g => { $("#" + g).hidden = g !== id; }); $("#stTools").hidden = !!id; }
+  async function gate(){
+    if (!SHIRIN.API) return show(null);
+    $("#stNote").textContent = "Дайын сурет модерация үшін Қазақстандағы серверде сақталады. Фото жүктей отырып, суреттегі адам қарсы емес екенін растайсыз.";
+    const out = () => show(SHIRIN.auth.isInApp() ? "stInApp" : "stLogin");
+    if (!SHIRIN.auth.user()) return out();
+    await SHIRIN.auth.refresh();
+    const [me, site] = await Promise.all([SHIRIN.api("/me"), SHIRIN.api("/site")]);
+    if (me.status === 401 || me.status === 403) return out();
+    if (me.status !== 200) return show(null);
+    if (me.data.blocked) return show("stBlocked");
+    if (site.data && site.data.paused) return show("stPaused");
+    if (!me.data.consent) return show("stConsent");
+    show(null);
+  }
+  $("#stLogin .js-login").addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await SHIRIN.auth.login("/status.html"); } catch(err){ b.disabled = false; SHIRIN.toast("Google арқылы кіру әзірге қолжетімсіз."); }
+  });
+  $("#stInApp .js-copy-page").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); SHIRIN.toast("Сілтеме көшірілді. Енді оны браузерге қойыңыз."); } catch(e){ SHIRIN.toast(location.href); }
+  });
+  $("#stConsentBtn").addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true;
+    const r = await SHIRIN.api("/me/consent", { method:"POST", body:{} });
+    b.disabled = false;
+    if (r.status !== 200) SHIRIN.toast("Сақтау мүмкін болмады. Қайталап көріңіз.");
+    gate();
+  });
+
+  /* Дайын суретті серверге жіберу (әкімші көреді). Бір нұсқа — бір рет. */
+  let lastKey = null;
+  const keyNow = () => JSON.stringify([st.imgId, st.lang, st.design, st.zoom, Math.round(st.ox), Math.round(st.oy)]);
+  async function upload(b){
+    if (!SHIRIN.API) return true;
+    const k = keyNow(); if (k === lastKey) return true;
+    const fd = new FormData();
+    fd.append("image", b, "status.jpg"); fd.append("lang", st.lang); fd.append("design", st.design);
+    let r;
+    try { r = await fetch("/api/shirin/status", { method:"POST", headers:{ Authorization: SHIRIN.auth.token() }, body: fd }); }
+    catch(e){ SHIRIN.toast("Сақтау мүмкін болмады. Интернетті тексеріп, қайталаңыз."); return false; }
+    if (r.status === 201){ lastKey = k; return true; }
+    if (r.status === 401 || r.status === 403){ if (r.status === 401) SHIRIN.auth.logout(); gate(); return false; }
+    let d = {}; try { d = await r.json(); } catch(e){}
+    SHIRIN.toast(d.message === "daily_limit" ? "Бүгінгі шектеуге жеттіңіз. Ертең қайталаңыз." : r.status === 429 ? "Тым көп сұраныс. Бір минуттан кейін қайталаңыз." : "Сақтау мүмкін болмады. Қайталап көріңіз.");
+    return false;
+  }
+
   /* Сақтау және бөлісу */
   const blob = () => new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.92));
   const NAME = "shirin-tugan-kun.jpg";
   $("#stSave").addEventListener("click", async () => {
-    const b = await blob(); if (!b) return;
+    const btn = $("#stSave"); btn.disabled = true;
+    const b = await blob();
+    const ok = b && await upload(b);
+    btn.disabled = false;
+    if (!ok) return;
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = NAME;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     SHIRIN.track("share_click", { channel:"photo_save" });
@@ -114,7 +168,11 @@
   $("#stShare").addEventListener("click", async () => {
     const b = await blob(); if (!b) return;
     SHIRIN.track("share_click", { channel:"photo_share" });
+    const up = upload(b);                      // бөлісу терезесі бірден ашылуы үшін қатар жібереміз
     try { await navigator.share({ files:[new File([b], NAME, { type:"image/jpeg" })] }); }
     catch(e){ if (e && e.name !== "AbortError") SHIRIN.toast("Бөлісу мүмкін болмады. «Жүктеп алу» түймесін басыңыз."); }
+    await up;
   });
+
+  gate();
 })();

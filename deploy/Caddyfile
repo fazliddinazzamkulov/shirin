@@ -43,7 +43,16 @@ shirin.day {
 			not path /api/shirin/* /api/collections/users/auth-methods /api/collections/users/auth-with-oauth2 /api/collections/users/auth-refresh /api/health
 		}
 		respond @api_denied 404
-		request_body /api/* {
+		# Размер запроса: картинка для статуса — до 3 МБ, всё остальное — до 64 КБ
+		@upload path /api/shirin/status
+		request_body @upload {
+			max_size 3MB
+		}
+		@api_small {
+			path /api/*
+			not path /api/shirin/status
+		}
+		request_body @api_small {
 			max_size 64KB
 		}
 		reverse_proxy /api/* 127.0.0.1:8090

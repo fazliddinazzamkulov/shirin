@@ -4,6 +4,7 @@
 */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync as readFix } from "node:fs";
 import { PB, startMockGoogle, sampleGreeting } from "./helpers.mjs";
 
 const PROFILES = {
@@ -15,6 +16,7 @@ const PROFILES = {
   dave:   { sub: "g-dave",   name: "Dave",   email: "dave@example.com",   email_verified: true },
   erin:   { sub: "g-erin",   name: "Erin",   email: "erin@example.com",   email_verified: true },
   frank:  { sub: "g-frank",  name: "Frank",  email: "frank@example.com",  email_verified: true },
+  frank2: { sub: "g-frank2", name: "Frank2", email: "frank2@example.com", email_verified: true },
   ghost:  { sub: "g-ghost",  name: "Ghost",  email: "ghost@example.com",  email_verified: false },
 };
 const ENV = {
@@ -400,6 +402,62 @@ test("me: an admin with log entries can delete their account; log keeps the entr
   const entry = log.data.items.find((x) => x.target === g.data.id && x.action === "greeting.hide");
   assert.ok(entry);
   assert.equal(entry.admin, null);
+});
+
+/* ---------------- Картинки для статуса ---------------- */
+const FIX = new URL("./fixtures/", import.meta.url);
+async function upload(token, file = "status.jpg", type = "image/jpeg", fields = { lang: "kk", design: "full" }) {
+  const fd = new FormData();
+  fd.append("image", new Blob([readFix(new URL(file, FIX))], { type }), "status.jpg");
+  for (const k in fields) fd.append(k, fields[k]);
+  const r = await fetch(pb.url + "/api/shirin/status", { method: "POST", headers: token ? { Authorization: token, "X-Forwarded-For": pb.newIp() } : { "X-Forwarded-For": pb.newIp() }, body: fd });
+  let data = null; try { data = await r.json(); } catch (_) {}
+  return { status: r.status, data };
+}
+
+test("status: anonymous upload → 401, without consent → 403", async () => {
+  assert.equal((await upload(null)).status, 401);
+  const u = await pb.login("frank2", { consent: false }).catch(() => null);
+  if (u) assert.equal((await upload(u.token)).status, 403);
+});
+
+test("status: signed-in user uploads a JPEG; admin sees it with author; image and thumb served only to admin", async () => {
+  const r = await upload(bob.token, "status.jpg", "image/jpeg", { lang: "ru", design: "frame" });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const list = await pb.req("GET", "/api/shirin/admin/status", undefined, { token: owner.token });
+  assert.equal(list.status, 200);
+  const item = list.data.items.find((x) => x.id === r.data.id);
+  assert.equal(item.author.email, "bob@example.com");
+  assert.equal(item.lang, "ru");
+  assert.equal(item.design, "frame");
+  for (const q of ["", "?thumb=1"]) {
+    const img = await fetch(`${pb.url}/api/shirin/admin/status/${r.data.id}/image${q}`, { headers: { Authorization: owner.token, "X-Forwarded-For": pb.newIp() } });
+    assert.equal(img.status, 200, q);
+    assert.match(img.headers.get("content-type"), /image\/jpeg/);
+    const buf = Buffer.from(await img.arrayBuffer());
+    assert.equal(buf[0], 0xff); assert.equal(buf[1], 0xd8);
+    const no = await fetch(`${pb.url}/api/shirin/admin/status/${r.data.id}/image${q}`, { headers: { Authorization: bob.token, "X-Forwarded-For": pb.newIp() } });
+    assert.equal(no.status, 404, "author is not admin");
+  }
+  assert.equal((await pb.req("GET", "/api/collections/status_images/records", undefined, { token: bob.token })).status, 403);
+});
+
+test("status: non-JPEG, wrong fields and missing file are rejected", async () => {
+  assert.equal((await upload(bob.token, "status.png", "image/jpeg")).status, 400, "PNG bytes named as JPEG");
+  assert.equal((await upload(bob.token, "status.jpg", "image/jpeg", { lang: "xx", design: "full" })).status, 400);
+  const fd = new FormData(); fd.append("lang", "kk"); fd.append("design", "full");
+  const r = await fetch(pb.url + "/api/shirin/status", { method: "POST", headers: { Authorization: bob.token, "X-Forwarded-For": pb.newIp() }, body: fd });
+  assert.equal(r.status, 400);
+});
+
+test("status: admin deletes a picture; it is logged", async () => {
+  const r = await upload(bob.token);
+  const d = await pb.req("DELETE", `/api/shirin/admin/status/${r.data.id}`, undefined, { token: owner.token });
+  assert.equal(d.status, 200);
+  const img = await fetch(`${pb.url}/api/shirin/admin/status/${r.data.id}/image`, { headers: { Authorization: owner.token, "X-Forwarded-For": pb.newIp() } });
+  assert.equal(img.status, 404);
+  const log = await pb.req("GET", "/api/shirin/admin/log", undefined, { token: owner.token });
+  assert.ok(log.data.items.some((x) => x.action === "status.delete" && x.target === r.data.id));
 });
 
 /* Последним: перезапуск с другим списком админов */

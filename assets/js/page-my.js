@@ -69,10 +69,10 @@
   $("#logoutBtn").addEventListener("click", () => { SHIRIN.auth.logout(); location.href = "./"; });
   $("#deleteAcc").addEventListener("click", async e => {
     if (!confirm("Аккаунт пен барлық құттықтауларыңыз біржола жойылады. Жалғастырасыз ба?")) return;
-    e.currentTarget.disabled = true;
+    const b = e.currentTarget; b.disabled = true;
     const r = await SHIRIN.api("/me", { method:"DELETE" });
     if (r.status === 204){ SHIRIN.auth.logout(); location.href = "./"; }
-    else { e.currentTarget.disabled = false; SHIRIN.toast("Жою мүмкін болмады. Қайталап көріңіз."); }
+    else { b.disabled = false; SHIRIN.toast("Жою мүмкін болмады. Қайталап көріңіз."); }
   });
 
   load();

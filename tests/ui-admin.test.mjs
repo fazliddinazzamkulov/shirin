@@ -2,6 +2,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { PB, startMockGoogle } from "./helpers.mjs";
 import { startSite } from "./devserver.mjs";
 
@@ -12,7 +13,7 @@ const PROFILES = {
   ben:   { sub: "g-ben",   name: "Бекзат", email: "ben@example.com",  email_verified: true },
 };
 const ENV = { GOOGLE_CLIENT_ID: "test-id", GOOGLE_CLIENT_SECRET: "test-secret", SHIRIN_ADMIN_EMAILS: "owner@example.com" };
-let pb, google, site, browser, owner, aru, ben, gZarina, gReported;
+let pb, google, site, browser, owner, aru, ben, gZarina, gReported, statusId;
 
 before(async () => {
   google = await startMockGoogle(PROFILES);
@@ -24,6 +25,11 @@ before(async () => {
   gZarina = (await mk(aru, "Зарина")).data.id;
   gReported = (await mk(ben, "Шағымды")).data.id;
   await pb.req("POST", "/api/shirin/reports", { greeting: gReported, reason: "insult" });
+  const fd = new FormData();
+  fd.append("image", new Blob([readFileSync(new URL("./fixtures/status.jpg", import.meta.url))], { type: "image/jpeg" }), "s.jpg");
+  fd.append("lang", "kk"); fd.append("design", "full");
+  const up = await fetch(pb.url + "/api/shirin/status", { method: "POST", headers: { Authorization: ben.token, "X-Forwarded-For": pb.newIp() }, body: fd });
+  statusId = (await up.json()).id;
   site = await startSite({ pbUrl: pb.url, port: 8090 });
   browser = await chromium.launch();
 });
@@ -147,11 +153,27 @@ test("admin: pause switch closes and reopens creation", async () => {
   await c.close();
 });
 
+test("admin: status pictures — thumbnail loads with admin rights, open, delete", async () => {
+  const { c, page, problems } = await open({ as: "owner" });
+  await page.goto(site.url + "/admin#status");
+  const card = page.locator(`#sGrid [data-id="${statusId}"]`);
+  await card.waitFor();
+  assert.match(await card.innerText(), /ben@example\.com/);
+  await page.waitForFunction((id) => { const i = document.querySelector(`#sGrid [data-id="${id}"] img`); return i && i.complete && i.naturalWidth > 0; }, statusId);
+  await card.locator(".js-open").click();
+  await page.waitForFunction(() => { const i = document.querySelector("#sDlg[open] img"); return i && i.complete && i.naturalWidth > 0; });
+  await page.click("#sDlg .js-delete");
+  await confirmOk(page);
+  await page.waitForSelector(`#sGrid [data-id="${statusId}"]`, { state: "detached" });
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
 test("admin: phone width — bottom tabs, no horizontal scroll, every section fits", async () => {
   const { c, page, problems } = await open({ as: "owner", width: 390, height: 844 });
   await page.waitForSelector("#app:not([hidden])");
   assert.equal(await page.locator(".adm-tabs").isVisible(), true);
-  for (const sec of ["overview", "greetings", "users", "reports", "log", "settings"]) {
+  for (const sec of ["overview", "greetings", "users", "reports", "status", "log", "settings"]) {
     await page.goto(site.url + "/admin#" + sec);
     await page.waitForTimeout(300);
     const w = await page.evaluate(() => document.documentElement.scrollWidth);

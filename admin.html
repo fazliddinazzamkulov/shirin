@@ -48,6 +48,7 @@
       <a href="#greetings" data-sec="greetings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Поздравления</span></a>
       <a href="#users" data-sec="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Пользователи</span></a>
       <a href="#reports" data-sec="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Жалобы</span><b class="adm-count" data-count="reports" hidden></b></a>
+      <a href="#status" data-sec="status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9.5" r="2.4"/><path d="M8.5 16.5c.9-1.5 2.1-2.3 3.5-2.3s2.6.8 3.5 2.3"/></svg><span>Статусы</span></a>
       <a href="#log" data-sec="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Журнал</span></a>
       <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Настройки</span></a>
     </nav>
@@ -118,6 +119,13 @@
       <div class="pager" id="rPager"></div>
     </section>
 
+    <section class="adm-sec" data-sec="status" hidden>
+      <p class="adm-sub">Готовые картинки для статуса, которые клиенты скачали или отправили. Видны только администратору.</p>
+      <div class="st-grid" id="sGrid"></div>
+      <p class="adm-empty" id="sEmpty" hidden>Пока нет картинок</p>
+      <div class="pager" id="sPager"></div>
+    </section>
+
     <section class="adm-sec" data-sec="log" hidden>
       <div class="adm-list" id="lList"></div>
       <p class="adm-empty" id="lEmpty" hidden>Пока нет действий</p>
@@ -155,6 +163,7 @@
       <a href="#greetings" data-sec="greetings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Открытки</span></a>
       <a href="#users" data-sec="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Люди</span></a>
       <a href="#reports" data-sec="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Жалобы</span><b class="adm-count" data-count="reports" hidden></b></a>
+      <a href="#status" data-sec="status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9.5" r="2.4"/><path d="M8.5 16.5c.9-1.5 2.1-2.3 3.5-2.3s2.6.8 3.5 2.3"/></svg><span>Статус</span></a>
       <a href="#log" data-sec="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Журнал</span></a>
       <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Настройки</span></a>
     </nav>
@@ -173,6 +182,22 @@
         <button class="btn btn-primary btn-sm js-unhide" type="button" hidden>Вернуть</button>
         <button class="btn btn-ghost btn-sm js-block-author" type="button">Заблокировать автора</button>
         <a class="btn btn-ghost btn-sm js-public" target="_blank" rel="noopener">Открыть ссылку</a>
+        <button class="btn btn-danger btn-sm js-delete" type="button">Удалить</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="adm-dlg" id="sDlg" aria-labelledby="sdTitle">
+  <div class="gd">
+    <button class="gd-x" type="button" id="sdClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="sd-img"><img alt="Картинка для статуса"></div>
+    <div class="gd-info">
+      <h2 id="sdTitle">Картинка для статуса</h2>
+      <dl class="gd-dl" id="sdDl"></dl>
+      <div class="gd-acts">
+        <a class="btn btn-ghost btn-sm js-download" download="status.jpg">Скачать</a>
+        <button class="btn btn-ghost btn-sm js-block-author" type="button">Заблокировать автора</button>
         <button class="btn btn-danger btn-sm js-delete" type="button">Удалить</button>
       </div>
     </div>

@@ -15,9 +15,9 @@
     $("#authErrText").textContent = TEXT[r.error] || TEXT.failed;
     $("#authRetry").hidden = r.error === "blocked";
     $("#authRetry").addEventListener("click", async e => {
-      e.currentTarget.disabled = true;
+      const b = e.currentTarget; b.disabled = true;
       try { await SHIRIN.auth.login(r.returnTo); }
-      catch(err){ e.currentTarget.disabled = false; SHIRIN.toast("Google арқылы кіру әзірге қолжетімсіз."); }
+      catch(err){ b.disabled = false; SHIRIN.toast("Google арқылы кіру әзірге қолжетімсіз."); }
     });
   });
 })();

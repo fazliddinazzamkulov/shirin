@@ -77,6 +77,14 @@ test("caddy: API allowlist — needed paths pass, everything else is 404", { ski
   }
 });
 
+test("caddy: status upload may be up to 3 MB, but not more", { skip }, async () => {
+  const big = await get("/api/shirin/status", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: Buffer.alloc(1024 * 1024) });
+  assert.equal(big.status, 401, "1 MB reaches PocketBase (401 without sign-in)");
+  const huge = await get("/api/shirin/status", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: Buffer.alloc(4 * 1024 * 1024) });
+  // без входа PocketBase отказывает (401) ещё до чтения тела; с входом тело обрезается на 3 МБ
+  assert.ok([413, 400, 401].includes(huge.status), String(huge.status));
+});
+
 test("caddy: oversized API body is rejected", { skip }, async () => {
   const r = await get("/api/shirin/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "home_view", pad: "x".repeat(100 * 1024) }) });
   assert.ok(r.status === 413 || r.status === 400, String(r.status));

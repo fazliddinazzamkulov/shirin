@@ -154,3 +154,16 @@ a.kpi:hover{border-color:var(--rose)}
 .input:hover{border-color:#DCCBBE}
 .input:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 4px rgba(198,155,133,.18)}
 .gd-x{z-index:3;box-shadow:0 1px 4px rgba(73,58,53,.18)}
+
+/* Картинки для статуса */
+.adm-sub{margin:0 0 var(--s2);color:var(--muted);font-size:14.5px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s2)}
+.st-card{margin:0;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2)}
+.st-th{display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:10px;overflow:hidden;background:#EFE6DF;cursor:zoom-in}
+.st-th img{width:100%;height:100%;object-fit:cover}
+.st-card figcaption{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.st-card figcaption b{font-weight:600;color:var(--ink)}
+.st-card .btn{min-height:36px;padding:0 12px;font-size:13.5px}
+.sd-img{display:flex;justify-content:center}
+.sd-img img{width:100%;max-width:320px;aspect-ratio:9/16;border-radius:14px;background:#EFE6DF;object-fit:cover}
+@media (max-width:900px){.adm-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}.adm-tabs a{font-size:10px}.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
