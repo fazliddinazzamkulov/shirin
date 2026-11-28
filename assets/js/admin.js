@@ -37,7 +37,7 @@
     "greeting.hide":"Скрыл поздравление", "greeting.unhide":"Вернул поздравление", "greeting.delete":"Удалил поздравление",
     "user.block":"Заблокировал пользователя", "user.unblock":"Разблокировал пользователя",
     "report.hide":"Жалоба: скрыл поздравление", "report.block":"Жалоба: заблокировал автора", "report.dismiss":"Отклонил жалобу",
-    "settings.update":"Изменил настройки", "status.delete":"Удалил картинку статуса"
+    "settings.update":"Изменил настройки", "status.delete":"Удалил картинку статуса", "greeting.gift":"Отметил подарок"
   };
   const TITLES = { overview:"Обзор", greetings:"Поздравления", users:"Пользователи", reports:"Жалобы", status:"Картинки для статуса", log:"Журнал", settings:"Настройки" };
   const ERRORS = { cannot_block_admin:"Администратора заблокировать нельзя", no_author:"У этого поздравления нет автора" };
@@ -165,7 +165,8 @@
       kpi("reports_new", "Новых жалоб", t.reports_new, "#reports"),
       kpi("hidden", "Скрыто", t.hidden),
       kpi("blocked", "Заблокировано", t.blocked),
-      kpi("status_images", "Картинок для статуса", t.status_images, "#status")
+      kpi("status_images", "Картинок для статуса", t.status_images, "#status"),
+      kpi("gifts", "Подарков оплачено", t.gifts)
     );
     const rp = d.rates_percent || {};
     $("#oRates").replaceChildren(
@@ -188,6 +189,7 @@
     if (g.reportsNew) badges.push(h("span", { class:"badge badge-warn", text:`Жалоб: ${g.reportsNew}` }));
     else if (g.reports) badges.push(h("span", { class:"badge", text:`Жалоб было: ${g.reports}` }));
     if (g.author && g.author.blocked) badges.push(h("span", { class:"badge badge-blocked", text:"Автор заблокирован" }));
+    if (g.gift) badges.push(h("span", { class:"badge badge-admin", text:"Подарок" }));
     const meta = [g.author ? `${g.author.name || "Без имени"} · ${g.author.email}` : "Автор неизвестен", when(g.created, true)];
     return h("div", { class:"adm-row", "data-id":g.id },
       thumb(g.template, g.recipient),
@@ -236,7 +238,9 @@
     else badges.push(h("span", { class:"badge badge-ok", text:"Опубликовано" }));
     if (g.reportsNew) badges.push(h("span", { class:"badge badge-warn", text:`Новых жалоб: ${g.reportsNew}` }));
     if (g.author && g.author.blocked) badges.push(h("span", { class:"badge badge-blocked", text:"Автор заблокирован" }));
+    if (g.gift) badges.push(h("span", { class:"badge badge-admin", text:"Подарок оплачен" }));
     $("#gdBadges").replaceChildren(...badges);
+    $(".js-gift", dlg).textContent = g.gift ? "Снять отметку о подарке" : "Подарок оплачен";
     const row = (k, v) => [h("dt", { text:k }), h("dd", { text:v })];
     $("#gdDl").replaceChildren(
       ...row("Автор", g.author ? `${g.author.name || "Без имени"} (${g.author.email})` : "неизвестен"),
@@ -259,9 +263,10 @@
     let r;
     if (kind === "hide" || kind === "unhide") r = await call(`/greetings/${g.id}/${kind}`, { method:"POST", body:{} });
     else if (kind === "delete") r = await call(`/greetings/${g.id}`, { method:"DELETE" });
+    else if (kind === "gift") r = await call(`/greetings/${g.id}/gift`, { method:"POST", body:{ on: !g.gift } });
     else r = await call(`/users/${g.author.id}/block`, { method:"POST", body:{} });
     if (r.status !== 200) return fail(r);
-    SHIRIN.toast({ hide:"Скрыто", unhide:"Снова опубликовано", delete:"Удалено", block:"Пользователь заблокирован" }[kind]);
+    SHIRIN.toast(kind === "gift" ? (g.gift ? "Отметка о подарке снята" : "Подарок отмечен — получатель увидит «Сізге сыйлық бар!»") : { hide:"Скрыто", unhide:"Снова опубликовано", delete:"Удалено", block:"Пользователь заблокирован" }[kind]);
     if (kind === "delete"){ $("#gDlg").close(); current = null; }
     else await openGreeting(g.id);
     refreshCounts();
@@ -272,6 +277,7 @@
   $("#gDlg .js-unhide").addEventListener("click", () => gAct("unhide"));
   $("#gDlg .js-delete").addEventListener("click", () => gAct("delete"));
   $("#gDlg .js-block-author").addEventListener("click", () => gAct("block"));
+  $("#gDlg .js-gift").addEventListener("click", () => gAct("gift"));
   $("#gdClose").addEventListener("click", () => $("#gDlg").close());
   $("#gDlg").addEventListener("click", e => { if (e.target === $("#gDlg")) $("#gDlg").close(); });
 

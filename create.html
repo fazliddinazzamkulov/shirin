@@ -65,6 +65,9 @@ textarea.input{min-height:168px;resize:vertical}
 .linkbox .btn{min-height:48px;flex:none}
 .share{display:flex;flex-direction:column;gap:var(--s1)}
 .btn-wa{background:#1F8F55;color:#fff}
+.btn-gift{background:#F3E6DE;color:var(--burgundy);box-shadow:inset 0 0 0 1px #E2C9BB}
+.btn-gift:hover{background:#EEDCD1}
+.gift-note{margin:-2px 0 4px;font-size:13px}
 .btn-wa:hover{background:#18754A}
 .share .row{display:flex;gap:var(--s1)}
 .share .row .btn{flex:1}
@@ -189,6 +192,8 @@ textarea.input{min-height:168px;resize:vertical}
           <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3Z"/><path d="M9.2 8.2c-.4 2.6 3.9 6.9 6.6 6.6l.7-1.6-1.9-.9-.8.8c-1-.4-2.5-1.9-2.9-2.9l.8-.8-.9-1.9Z"/></svg>
             WhatsApp арқылы жіберу</a>
+          <a class="btn btn-gift" id="giftBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-1.5-3-5-4-5.5-2S9 8 12 8Zm0 0c1.5-3 5-4 5.5-2S15 8 12 8Z"/></svg>Сыйлық қосу · 4990 ₸</a>
+          <p class="note gift-note">Төлем мен жеткізуді WhatsApp арқылы келісеміз. Сыйлық төленген соң, құттықтауда «Сізге сыйлық бар!» беті пайда болады.</p>
           <button class="btn btn-ghost" id="storyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8.5 16.5c.9-1.6 2.1-2.4 3.5-2.4s2.6.8 3.5 2.4"/></svg>Статусқа арналған сурет</button>
           <div class="row">
             <button class="btn btn-ghost" id="nativeBtn" type="button" hidden>Бөлісу</button>

@@ -134,6 +134,8 @@
     const pv = new URL(url); pv.searchParams.set("p", "1"); $("#openBtn").href = pv.href;   // автордың алдын ала көруі
     const text = `Сізге арнайы туған күн құттықтауы бар! Ашып көріңіз: ${url}`;
     $("#waBtn").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const gift = `Сәлеметсіз бе! Құттықтауға 4990 ₸ сыйлық қосқым келеді.\nҚұттықтау: ${url}`;
+    $("#giftBtn").href = `https://wa.me/77759018100?text=${encodeURIComponent(gift)}`;
     $("#nativeBtn").hidden = !navigator.share;
     $("#done").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start" });
     $("#done h2").setAttribute("tabindex", "-1"); $("#done h2").focus({ preventScroll:true });
@@ -145,6 +147,7 @@
     SHIRIN.toast("Сілтеме көшірілді"); SHIRIN.track("share_click", { template: tpl, channel: "copy" });
   });
   $("#waBtn").addEventListener("click", () => SHIRIN.track("share_click", { template: tpl, channel: "whatsapp" }));
+  $("#giftBtn").addEventListener("click", () => SHIRIN.track("cta_click", { template: tpl, place: "gift" }));
   $("#storyBtn").addEventListener("click", () => { const v = SHIRIN.validate(current()); if (v.ok) SHIRIN_STORY.open(v.data); });
   $("#nativeBtn").addEventListener("click", async () => {
     SHIRIN.track("share_click", { template: tpl, channel: "native" });

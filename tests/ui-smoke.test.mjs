@@ -152,3 +152,19 @@ test("botanica: minimal stories greeting — seal, name and message, final scree
   assert.deepEqual(real(problems), []);
   await g.close(); await page.close();
 });
+
+test("create: «Сыйлық қосу · 4990 ₸» opens WhatsApp to the owner with the greeting link", async () => {
+  const { page, problems } = await open("/create.html?t=peony");
+  await page.fill("#recipient", "Сыйлыққа");
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  const url = await page.inputValue("#shareUrl");
+  const href = await page.getAttribute("#giftBtn", "href");
+  assert.match(href, /^https:\/\/wa\.me\/77759018100\?text=/);
+  const text = decodeURIComponent(href.split("text=")[1]);
+  assert.match(text, /4990/);
+  assert.ok(text.includes(url), "message carries the greeting link");
+  assert.match(await page.locator("#giftBtn").innerText(), /Сыйлық қосу/);
+  assert.deepEqual(real(problems), []);
+  await page.close();
+});

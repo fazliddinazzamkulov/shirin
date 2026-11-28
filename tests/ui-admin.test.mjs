@@ -98,6 +98,24 @@ test("admin: find a greeting, open it, hide and show it again", async () => {
   await c.close();
 });
 
+test("admin: mark a gift as paid from the greeting window", async () => {
+  const { c, page, problems } = await open({ as: "owner" });
+  await page.goto(site.url + "/admin#greetings");
+  await page.fill("#gSearch", "Зарина");
+  await page.press("#gSearch", "Enter");
+  await page.click(`[data-id="${gZarina}"] .js-open`);
+  await page.waitForSelector("#gDlg[open] .js-gift");
+  assert.match(await page.locator("#gDlg .js-gift").innerText(), /Подарок оплачен/);
+  await page.click("#gDlg .js-gift");
+  await page.waitForFunction(() => /Снять/.test(document.querySelector("#gDlg .js-gift").textContent));
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${gZarina}`)).data.gift, true);
+  await page.click("#gDlg .js-gift");
+  await page.waitForFunction(() => /Подарок оплачен/.test(document.querySelector("#gDlg .js-gift").textContent));
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${gZarina}`)).data.gift, false);
+  assert.deepEqual(problems, []);
+  await c.close();
+});
+
 test("admin: block and unblock a user", async () => {
   const { c, page } = await open({ as: "owner" });
   await page.goto(site.url + "/admin#users");
