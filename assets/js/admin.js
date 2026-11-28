@@ -37,9 +37,10 @@
     "greeting.hide":"Скрыл поздравление", "greeting.unhide":"Вернул поздравление", "greeting.delete":"Удалил поздравление",
     "user.block":"Заблокировал пользователя", "user.unblock":"Разблокировал пользователя",
     "report.hide":"Жалоба: скрыл поздравление", "report.block":"Жалоба: заблокировал автора", "report.dismiss":"Отклонил жалобу",
-    "settings.update":"Изменил настройки", "status.delete":"Удалил картинку статуса", "greeting.gift":"Отметил подарок"
+    "settings.update":"Изменил настройки", "status.delete":"Удалил картинку статуса", "greeting.gift":"Отметил подарок",
+    "invitation.hide":"Скрыл приглашение", "invitation.unhide":"Вернул приглашение", "invitation.delete":"Удалил приглашение"
   };
-  const TITLES = { overview:"Обзор", greetings:"Поздравления", users:"Пользователи", reports:"Жалобы", status:"Картинки для статуса", log:"Журнал", settings:"Настройки" };
+  const TITLES = { overview:"Обзор", greetings:"Поздравления", invites:"Приглашения", users:"Пользователи", reports:"Жалобы", status:"Картинки для статуса", log:"Журнал", settings:"Настройки" };
   const ERRORS = { cannot_block_admin:"Администратора заблокировать нельзя", no_author:"У этого поздравления нет автора" };
 
   const state = {
@@ -48,7 +49,8 @@
     u: { q:"", filter:"all", page:1 },
     r: { status:"new", page:1 },
     l: { page:1 },
-    s: { page:1 }
+    s: { page:1 },
+    i: { q:"", page:1 }
   };
 
   /* ---------- Экраны ---------- */
@@ -166,6 +168,7 @@
       kpi("hidden", "Скрыто", t.hidden),
       kpi("blocked", "Заблокировано", t.blocked),
       kpi("status_images", "Картинок для статуса", t.status_images, "#status"),
+      kpi("invitations", "Приглашений", t.invitations, "#invites"),
       kpi("gifts", "Подарков оплачено", t.gifts)
     );
     const rp = d.rates_percent || {};
@@ -463,7 +466,51 @@
   $("#sdClose").addEventListener("click", () => $("#sDlg").close());
   $("#sDlg").addEventListener("click", e => { if (e.target === $("#sDlg")) $("#sDlg").close(); });
 
-  const LOAD = { overview:loadOverview, greetings:loadGreetings, users:loadUsers, reports:loadReports, status:loadStatus, log:loadLog, settings:loadSettings };
+  /* ======================= Приглашения ======================= */
+  function iRow(v){
+    const badges = [];
+    if (v.hidden) badges.push(h("span", { class:"badge badge-warn", text:"Скрыто" }));
+    if (v.author && v.author.blocked) badges.push(h("span", { class:"badge badge-blocked", text:"Автор заблокирован" }));
+    const when1 = [v.date, v.time].filter(Boolean).join(" "), where = [v.place, v.address].filter(Boolean).join(", ");
+    const extra = [v.age ? `${v.age} лет` : "", v.dress ? `Дресс-код: ${v.dress}` : "", v.phone ? `WhatsApp: +${v.phone}` : "", v.gis ? "есть ссылка 2GIS" : ""].filter(Boolean).join(" · ");
+    const meta = [v.author ? `${v.author.name || "Без имени"} · ${v.author.email}` : "Автор неизвестен", when(v.created, true)];
+    const open = h("a", { class:"btn btn-ghost", href: SHIRIN.inviteUrl(v.id), target:"_blank", rel:"noopener" }, "Открыть");
+    const hide = h("button", { class:"btn btn-ghost js-hide", type:"button", onclick: () => iToggle(v) }, v.hidden ? "Вернуть" : "Скрыть");
+    const del = h("button", { class:"btn btn-danger js-del", type:"button", onclick: () => iDelete(v) }, "Удалить");
+    return h("div", { class:"adm-row", "data-id":v.id },
+      h("div", { class:"th", "aria-hidden":"true" }, h("span", { class:"iv-th" })),
+      h("div", { class:"adm-row-body" },
+        h("div", { class:"adm-row-title" }, h("b", { text:v.host }), badges),
+        h("p", { class:"adm-row-text", text:`${when1} · ${where}` }),
+        v.message ? h("p", { class:"adm-row-text", text:v.message }) : null,
+        extra ? h("p", { class:"adm-row-text", text:extra }) : null,
+        h("div", { class:"adm-row-meta" }, meta.map(m => h("span", { text:m })))),
+      h("div", { class:"adm-row-acts" }, open, hide, del));
+  }
+  const loadInvites = guard(async () => {
+    const st = state.i, list = $("#iList");
+    loading(list); $("#iEmpty").hidden = true;
+    const r = await call(`/invitations?${new URLSearchParams({ q:st.q, page:st.page })}`);
+    if (r.status !== 200){ list.textContent = ""; return fail(r); }
+    list.replaceChildren(...r.data.items.map(iRow));
+    $("#iEmpty").hidden = !!r.data.items.length;
+    pager($("#iPager"), r.data, p => { st.page = p; loadInvites(); });
+  });
+  const iToggle = guard(async (v) => {
+    const r = await call(`/invitations/${v.id}/${v.hidden ? "unhide" : "hide"}`, { method:"POST", body:{} });
+    if (r.status !== 200) return fail(r);
+    SHIRIN.toast(v.hidden ? "Приглашение снова доступно" : "Приглашение скрыто"); loadInvites();
+  });
+  const iDelete = guard(async (v) => {
+    if (!(await ask(`Удалить приглашение «${v.host}» навсегда? Ссылка перестанет открываться.`, "Удалить", true))) return;
+    const r = await call(`/invitations/${v.id}`, { method:"DELETE" });
+    if (r.status !== 200) return fail(r);
+    SHIRIN.toast("Удалено"); loadInvites();
+  });
+  $("#iForm").addEventListener("submit", e => { e.preventDefault(); state.i.q = $("#iSearch").value.trim(); state.i.page = 1; loadInvites(); });
+  $("#iSearch").addEventListener("search", () => { if (!$("#iSearch").value){ state.i.q = ""; state.i.page = 1; loadInvites(); } });
+
+  const LOAD = { overview:loadOverview, greetings:loadGreetings, invites:loadInvites, users:loadUsers, reports:loadReports, status:loadStatus, log:loadLog, settings:loadSettings };
 
   /* ======================= Запуск ======================= */
   $("#adminLogin .js-login").addEventListener("click", async e => {

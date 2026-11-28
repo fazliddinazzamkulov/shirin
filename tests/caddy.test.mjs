@@ -54,7 +54,7 @@ test("caddy: private paths are 404 (PocketBase panel, server code, docs, tests, 
 
 test("caddy: private paths can't be reached through /g/… or encoded names", { skip }, async () => {
   for (const p of ["/g/pb/pb_hooks/main.pb.js", "/g/deploy/install.sh", "/g/README.md", "/g/docs/superpowers/specs/2026-11-15-backend-admin-design.md",
-    "/g/tests/helpers.mjs", "/g/.git/config", "/g/_/index.html", "/%70b/pb_hooks/main.pb.js", "/PB/pb_hooks/main.pb.js", "/g/../pb/pb_hooks/main.pb.js"]) {
+    "/g/tests/helpers.mjs", "/g/.git/config", "/g/_/index.html", "/i/pb/pb_hooks/main.pb.js", "/i/deploy/install.sh", "/i/.git/config", "/%70b/pb_hooks/main.pb.js", "/PB/pb_hooks/main.pb.js", "/g/../pb/pb_hooks/main.pb.js"]) {
     const r = await get(p);
     assert.equal(r.status, 404, p);
   }
@@ -115,6 +115,16 @@ test("caddy: /g/<id> serves the greeting page and its files; /admin serves the a
   assert.equal(a.status, 200);
   assert.match(await a.text(), /Админка — Shirin/);
   assert.equal(a.headers.get("x-robots-tag"), "noindex, nofollow");
+});
+
+test("caddy: /i/<id> serves the invitation page and its files", { skip }, async () => {
+  const i = await get("/i/abcdefghij12345");
+  assert.equal(i.status, 200);
+  assert.match(await i.text(), /Сізге шақыру келді! — Shirin/);
+  assert.equal(i.headers.get("x-robots-tag"), "noindex, nofollow");
+  const js = await get("/i/assets/js/invite-view.js");
+  assert.equal(js.status, 200);
+  assert.match(js.headers.get("content-type"), /javascript/);
 });
 
 test("caddy: old card.html keeps working with its own CSP", { skip }, async () => {

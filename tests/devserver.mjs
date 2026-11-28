@@ -32,6 +32,8 @@ export function startSite({ pbUrl, port = 0 } = {}) {
     // как в Caddyfile: сначала переписать адрес, потом проверять запреты
     if (/^\/g\/[^/.]+\/?$/.test(path)) path = "/g.html";
     else if (/^\/g\/(.*)$/.test(path)) path = path.slice(2);
+    else if (/^\/i\/[^/.]+\/?$/.test(path)) path = "/i.html";
+    else if (/^\/i\/(.*)$/.test(path)) path = path.slice(2);
     if (path === "/admin" || path === "/admin/") path = "/admin.html";
 
     if (path.startsWith("/api/") || path.startsWith("/_/")) {

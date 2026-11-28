@@ -13,7 +13,7 @@ const PROFILES = {
   ben:   { sub: "g-ben",   name: "Бекзат", email: "ben@example.com",  email_verified: true },
 };
 const ENV = { GOOGLE_CLIENT_ID: "test-id", GOOGLE_CLIENT_SECRET: "test-secret", SHIRIN_ADMIN_EMAILS: "owner@example.com" };
-let pb, google, site, browser, owner, aru, ben, gZarina, gReported, statusId;
+let pb, google, site, browser, owner, aru, ben, gZarina, gReported, statusId, invId;
 
 before(async () => {
   google = await startMockGoogle(PROFILES);
@@ -30,6 +30,7 @@ before(async () => {
   fd.append("lang", "kk"); fd.append("design", "full");
   const up = await fetch(pb.url + "/api/shirin/status", { method: "POST", headers: { Authorization: ben.token, "X-Forwarded-For": pb.newIp() }, body: fd });
   statusId = (await up.json()).id;
+  invId = (await pb.req("POST", "/api/shirin/invitations", { template: "classic", host: "Әлия", age: 30, date: "2027-05-20", time: "19:00", place: "«Нұр» кафесі", address: "Алматы", gis: "", dress: "", message: "Келіңіз!", phone: "" }, { token: aru.token })).data.id;
   site = await startSite({ pbUrl: pb.url, port: 8090 });
   browser = await chromium.launch();
 });
@@ -210,5 +211,31 @@ test("admin: removed from the server list → next action shows «Бет таб�
   await page.click('.adm-nav [href="#users"]');
   await page.waitForSelector("#adminDenied:not([hidden])");
   assert.equal(await page.locator("#app").isVisible(), false);
+  await c.close();
+});
+
+test("admin: invitations — find, hide, show again, delete", async () => {
+  const { c, page, problems } = await open({ as: "owner" });
+  const pubI = async () => (await pb.req("GET", `/api/shirin/invitations/${invId}`)).status;
+  await page.goto(site.url + "/admin#invites");
+  await page.fill("#iSearch", "Нұр");
+  await page.press("#iSearch", "Enter");
+  await page.waitForSelector(`#iList [data-id="${invId}"]`);
+  const row = page.locator(`#iList [data-id="${invId}"]`);
+  assert.match(await row.innerText(), /Әлия[\s\S]*2027-05-20 19:00 · «Нұр» кафесі, Алматы[\s\S]*aru@example\.com/);
+  assert.match(await row.locator("a").getAttribute("href"), new RegExp(`i\\.html\\?id=${invId}$`));
+  await row.locator(".js-hide").click();
+  await page.waitForSelector(`#iList [data-id="${invId}"] .badge-warn`);
+  assert.equal(await pubI(), 404);
+  await page.locator(`#iList [data-id="${invId}"] .js-hide`).click();
+  await page.waitForFunction((id) => !document.querySelector(`#iList [data-id="${id}"] .badge-warn`), invId);
+  assert.equal(await pubI(), 200);
+  await page.locator(`#iList [data-id="${invId}"] .js-del`).click();
+  await confirmOk(page);
+  await page.waitForSelector("#iEmpty:not([hidden])");
+  assert.equal(await pubI(), 404);
+  await page.click('.adm-nav a[data-sec="log"]');
+  await page.waitForFunction(() => /Удалил приглашение/.test(document.querySelector("#lList")?.innerText || ""));
+  assert.deepEqual(problems, []);
   await c.close();
 });

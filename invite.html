@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Шақыру жасау — Shirin</title>
+<meta name="description" content="Туған күнге әдемі онлайн шақыру: күні, уақыты, мекенжайы 2GIS картасымен, әр қонаққа жеке сілтеме.">
+<link rel="canonical" href="https://shirin.day/invite.html">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/shirin.css">
+<link rel="stylesheet" href="assets/css/invite.css">
+<style>
+.editor .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s5);align-items:start;padding-block:var(--s5) var(--s6)}
+.ed-form{grid-column:1 / span 5;display:flex;flex-direction:column;gap:var(--s3)}
+.ed-preview{grid-column:7 / span 6;position:sticky;top:100px;display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.ed-preview .card-holder{width:min(100%,440px)}
+.ed-preview .cap{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.ed-head{display:flex;flex-direction:column;gap:var(--s1)}
+
+.field{display:flex;flex-direction:column;gap:var(--s1)}
+.field > label,.field > legend{font:600 15px/1.3 var(--sans);color:var(--ink);padding:0}
+.field .opt{font-weight:400;color:var(--muted)}
+fieldset.field{border:0;margin:0;padding:0;min-width:0}
+.input{width:100%;min-height:52px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);font-size:16px;line-height:1.5;transition:border-color .2s ease,box-shadow .2s ease}
+.input:hover{border-color:#DCCBBE}
+.input:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 4px rgba(198,155,133,.18)}
+textarea.input{min-height:168px;resize:vertical}
+.input[aria-invalid="true"]{border-color:var(--danger)}
+.err{margin:0;font-size:14px;color:var(--danger)}
+.hint-row{display:flex;justify-content:space-between;gap:var(--s2);font-size:13.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.chip{min-height:38px;padding:0 14px;border:0;border-radius:var(--r-pill);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line);font:500 14px/1 var(--sans);cursor:pointer;transition:box-shadow .2s ease,background-color .2s ease}
+.chip:hover{box-shadow:inset 0 0 0 1px var(--rose)}
+.chip[aria-pressed="true"]{background:#F3E6DE;box-shadow:inset 0 0 0 1px var(--rose);color:var(--burgundy)}
+
+/* Үлгі таңдау */
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick{position:relative;display:block;cursor:pointer;border-radius:12px}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick .gcard{border-radius:12px;box-shadow:none;outline:1px solid var(--line);outline-offset:0;transition:outline-color .2s ease,transform .2s ease}
+.pick .gc-in{display:none}
+.pick:hover .gcard{transform:translateY(-2px)}
+.pick input:checked + .pv .gcard{outline:2px solid var(--burgundy);outline-offset:2px}
+.pick input:focus-visible + .pv .gcard{outline:2px solid var(--burgundy);outline-offset:4px}
+.picked{margin:0;font-size:14px;color:var(--muted)}
+.picked b{color:var(--ink);font-weight:600}
+
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.form-err{margin:0;padding:12px 14px;border-radius:12px;background:#F8E8E6;color:var(--danger);font-size:14.5px}
+
+/* Дайын: бөлісу */
+.done{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);text-align:left}
+.done .ok{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#EEF3EC;color:var(--success)}
+.done .ok svg{width:26px;height:26px}
+.done h2{margin:var(--s1) 0 0}
+.linkbox{display:flex;gap:var(--s1)}
+.linkbox .input{min-height:48px;padding:10px 14px;font-size:14.5px;color:var(--muted);text-overflow:ellipsis}
+.linkbox .btn{min-height:48px;flex:none}
+.share{display:flex;flex-direction:column;gap:var(--s1)}
+.btn-wa{background:#1F8F55;color:#fff}
+.btn-gift{background:#F3E6DE;color:var(--burgundy);box-shadow:inset 0 0 0 1px #E2C9BB}
+.btn-gift:hover{background:#EEDCD1}
+.gift-note{margin:-2px 0 4px;font-size:13px}
+.btn-wa:hover{background:#18754A}
+.share .row{display:flex;gap:var(--s1)}
+.share .row .btn{flex:1}
+
+/* Телефон: Өңдеу / Көру қойындылары */
+.tabs{display:none}
+@media (max-width:900px){
+  .editor .wrap{grid-template-columns:1fr;gap:var(--s3);padding-block:var(--s3) var(--s5)}
+  .ed-form,.ed-preview{grid-column:1/-1}
+  .ed-preview{position:static}
+  .tabs{position:sticky;top:64px;z-index:30;display:flex;gap:4px;padding:4px;margin:0 calc(var(--gutter) * -1);border-radius:0;background:rgba(250,247,242,.96);border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;min-height:44px;border:0;border-radius:var(--r-pill);background:none;font:500 15px/1 var(--sans);color:var(--muted);cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--bg-2);color:var(--burgundy);box-shadow:inset 0 0 0 1px var(--line)}
+  body[data-tab="form"] .ed-preview{display:none}
+  body[data-tab="preview"] .ed-form{display:none}
+}
+@media (max-width:480px){.picker{grid-template-columns:repeat(3,minmax(0,1fr))}.share .row{flex-direction:column}}
+
+.iv-prev{width:min(100%,360px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-2);background:#FAF7F2}
+.iv-prev .iv-card{height:100%;box-sizing:border-box;padding:20px;display:flex}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.help{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.help a{color:var(--burgundy)}
+.guest-box{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s2);border:1px dashed var(--rose);border-radius:var(--r-sm);background:#FFFBF7}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-tab="form">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Shirin — басты бет"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(0 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(45 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(90 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(135 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(180 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(225 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(270 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(315 24 24)"/></g><g fill="#E7A4A3"><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(22.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(67.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(112.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(157.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(202.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(247.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(292.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(337.5 24 24)"/></g><circle cx="24" cy="24" r="3.4" fill="#E6C27F" stroke="#FFF8F2" stroke-width=".8"/></svg><span>Shirin</span></a>
+    <span class="tagline">Құттықтау парақшаларын құрастыру сервисі</span>
+    <nav class="nav" aria-label="Негізгі мәзір">
+      <a href="./">Басты бет</a>
+      <a href="./#templates">Туған күн</a>
+      <a href="invite.html" aria-current="page">Шақыру</a>
+    </nav>
+    <a class="hdr-link" href="my.html" data-auth-link hidden aria-label="Кабинет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Кабинет</span></a>
+    <button class="btn btn-google btn-sm hdr-login" type="button" data-login><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>Кіру</button>
+  </div>
+</header>
+
+<main class="editor">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Редактор">
+      <button role="tab" id="tabForm" aria-selected="true" aria-controls="formPanel">Өңдеу</button>
+      <button role="tab" id="tabPreview" aria-selected="false" aria-controls="previewPanel">Алдын ала көру</button>
+    </div>
+
+    <section class="ed-form" id="formPanel" aria-labelledby="edTitle">
+      <form id="form" novalidate>
+        <div class="ed-head">
+          <p class="eyebrow">Туған күнге шақыру</p>
+          <h1 class="h2" id="edTitle">Шақыру жасау</h1>
+          <p class="lead">Күнін, уақытын және мекенжайын жазыңыз. Кейін әр қонаққа өз есімімен жеке сілтеме жібере аласыз.</p>
+        </div>
+
+        <div class="row2" style="margin-top:var(--s3)">
+          <div class="field">
+            <label for="host">Сіздің есіміңіз</label>
+            <input class="input" id="host" maxlength="40" autocomplete="given-name" placeholder="Мысалы, Мадина" aria-describedby="hostErr" required>
+            <p class="err" id="hostErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="age">Жасыңыз <span class="opt">(міндетті емес)</span></label>
+            <input class="input" id="age" type="number" inputmode="numeric" min="1" max="120" placeholder="Мысалы, 25" aria-describedby="ageErr">
+            <p class="err" id="ageErr" hidden></p>
+          </div>
+        </div>
+
+        <div class="row2" style="margin-top:var(--s3)">
+          <div class="field">
+            <label for="date">Күні</label>
+            <input class="input" id="date" type="date" min="2024-01-01" aria-describedby="dateErr" required>
+            <p class="err" id="dateErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="time">Уақыты</label>
+            <input class="input" id="time" type="time" aria-describedby="timeErr" required>
+            <p class="err" id="timeErr" hidden></p>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:var(--s3)">
+          <label for="place">Өтетін орны</label>
+          <input class="input" id="place" maxlength="80" placeholder="Мысалы, «Алтын Сарай» мейрамханасы" aria-describedby="placeErr" required>
+          <p class="err" id="placeErr" hidden></p>
+        </div>
+        <div class="field" style="margin-top:var(--s3)">
+          <label for="address">Мекенжайы <span class="opt">(міндетті емес)</span></label>
+          <input class="input" id="address" maxlength="120" placeholder="Қала, көше, үй" aria-describedby="addressErr">
+          <p class="err" id="addressErr" hidden></p>
+        </div>
+        <div class="field" style="margin-top:var(--s3)">
+          <label for="gis">2GIS сілтемесі <span class="opt">(міндетті емес)</span></label>
+          <input class="input" id="gis" type="url" inputmode="url" maxlength="300" placeholder="https://2gis.kz/…" aria-describedby="gisErr gisHelp">
+          <p class="help" id="gisHelp">2GIS-те орынды тауып, «Бөлісу» → «Сілтемені көшіру» басыңыз да, осында қойыңыз. Қонақ бір түймемен картаны ашады.</p>
+          <p class="err" id="gisErr" hidden></p>
+        </div>
+
+        <div class="field" style="margin-top:var(--s3)">
+          <label for="message">Шақыру мәтіні</label>
+          <textarea class="input" id="message" maxlength="300" aria-describedby="messageErr" style="min-height:110px">Сізді менің туған күніме арналған кешке шақырамын</textarea>
+          <p class="err" id="messageErr" hidden></p>
+        </div>
+
+        <div class="row2" style="margin-top:var(--s3)">
+          <div class="field">
+            <label for="dress">Дресс-код <span class="opt">(міндетті емес)</span></label>
+            <input class="input" id="dress" maxlength="60" placeholder="Мысалы, ақ және бордо" aria-describedby="dressErr">
+            <p class="err" id="dressErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="phone">WhatsApp нөміріңіз <span class="opt">(міндетті емес)</span></label>
+            <input class="input" id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="+7 777 123 45 67" aria-describedby="phoneErr">
+            <p class="err" id="phoneErr" hidden></p>
+          </div>
+        </div>
+        <p class="help" style="margin-top:var(--s1)">Нөмір жазсаңыз, қонақтар сізге WhatsApp арқылы бір түймемен жаза алады. Нөмір шақыруда көрінеді.</p>
+
+        <div class="hp" aria-hidden="true"><label>Сайт <input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="form-err" id="formErr" role="alert" hidden></p>
+
+        <div class="gate" style="margin-top:var(--s3)">
+          <div class="gate-box" id="gateLogin" hidden>
+            <p class="gate-title">Шақыруды сақтап, сілтеме алу үшін кіріңіз</p>
+            <button class="btn btn-google js-login" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>Google арқылы кіру</button>
+            <p class="note">Кіре отырып, сіз <a href="privacy.html">Құпиялылық саясатымен</a> және <a href="terms.html">Пайдалану шарттарымен</a> келісесіз. Жазғаныңыз сақталып қалады.</p>
+          </div>
+          <div class="gate-box" id="gateInApp" hidden>
+            <p class="gate-title">Сайтты браузерде ашыңыз</p>
+            <p class="note">Бұл қолданбаның ішінде Google арқылы кіру жұмыс істемейді. Сілтемені көшіріп, Chrome немесе Safari-де ашыңыз.</p>
+            <button class="btn btn-ghost js-copy-page" type="button">Сілтемені көшіру</button>
+          </div>
+          <div class="gate-box" id="gateConsent" hidden>
+            <p class="gate-title">Жеке деректерді өңдеуге келісім</p>
+            <p class="note">Google аккаунтыңыздағы атыңыз бен email және сіз жазған шақырулар Қазақстандағы серверде сақталады. Толығырақ — <a href="privacy.html">Құпиялылық саясатында</a>.</p>
+            <button class="btn btn-primary" id="consentBtn" type="button">Келісемін</button>
+          </div>
+          <div class="gate-box" id="gatePaused" hidden>
+            <p class="gate-title">Жаңа шақыру жасау уақытша тоқтатылды</p>
+            <p class="note">Біраз уақыттан кейін қайта кіріңіз. Жазғаныңыз осы браузерде сақталып тұр.</p>
+          </div>
+          <div class="gate-box" id="gateBlocked" hidden>
+            <p class="gate-title">Аккаунтыңыз бұғатталған</p>
+            <p class="note">Сұрақтар болса, WhatsApp арқылы жазыңыз: <a href="https://wa.me/77759018100" target="_blank" rel="noopener">+7 775 901 8100</a></p>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="submit" type="submit" style="margin-top:var(--s3);width:100%">Шақыруды жасау</button>
+        <p class="whoami" id="whoami" hidden>Кірдіңіз: <b id="whoName"></b> · <a class="linklike" href="my.html">Менің шақыруларым</a> · <button class="linklike" id="logoutBtn" type="button">Шығу</button></p>
+
+        <p class="note" style="margin-top:var(--s2)">Шақыру сілтеме арқылы ашылады: сілтемесі бар адам оны көре алады.</p>
+      </form>
+
+      <div class="panel done" id="done" hidden>
+        <span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h2 class="h2">Шақыру дайын!</h2>
+        <p class="lead">Әр қонаққа оның есімімен жеке сілтеме жіберіңіз — шақыру «Құрметті Анвар!» деп ашылады.</p>
+        <div class="guest-box">
+          <label for="guest" style="font-weight:600">Қонақтың есімі</label>
+          <input class="input" id="guest" maxlength="40" autocomplete="off" placeholder="Мысалы, Анвар">
+          <div class="linkbox">
+            <label for="guestUrl" class="sr-only">Қонаққа арналған сілтеме</label>
+            <input class="input" id="guestUrl" readonly>
+            <button class="btn btn-ghost" id="guestCopy" type="button">Көшіру</button>
+          </div>
+          <a class="btn btn-wa" id="guestWa" target="_blank" rel="noopener">WhatsApp арқылы жіберу</a>
+        </div>
+        <div class="share">
+          <div class="linkbox">
+            <label for="shareUrl" class="sr-only">Жалпы сілтеме</label>
+            <input class="input" id="shareUrl" readonly>
+            <button class="btn btn-ghost" id="copyBtn" type="button">Жалпы сілтеме</button>
+          </div>
+          <div class="row">
+            <a class="btn btn-ghost" id="openBtn" target="_blank" rel="noopener">Ашып көру</a>
+            <button class="btn btn-ghost" id="againBtn" type="button">Жаңа шақыру</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ed-preview" id="previewPanel" aria-label="Алдын ала көру">
+      <span class="cap">Алдын ала көру</span>
+      <div class="iv-prev"><div class="iv-card" id="preview"></div></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <a class="logo sm" href="./" aria-label="Shirin"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(0 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(45 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(90 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(135 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(180 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(225 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(270 24 24)"/><path d="M24 23.4C17.9 18.9 17.8 9.4 24 4.8C30.2 9.4 30.1 18.9 24 23.4Z" transform="rotate(315 24 24)"/></g><g fill="#E7A4A3"><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(22.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(67.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(112.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(157.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(202.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(247.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(292.5 24 24)"/><path d="M24 23C21.2 19.9 21.3 14.3 24 11.2C26.7 14.3 26.8 19.9 24 23Z" transform="rotate(337.5 24 24)"/></g><circle cx="24" cy="24" r="3.4" fill="#E6C27F" stroke="#FFF8F2" stroke-width=".8"/></svg><span>Shirin</span></a>
+      <p>Туған күнге арналған онлайн құттықтаулар. Ерекше адамдарға — ерекше құттықтау.</p>
+    </div>
+    <nav aria-label="Құжаттар"><a href="privacy.html">Құпиялылық саясаты</a><a href="terms.html">Пайдалану шарттары</a></nav>
+    <small>© 2026 Shirin</small>
+  </div>
+</footer>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/invite-view.js"></script>
+<script src="assets/js/page-invite.js"></script>
+</body>
+</html>

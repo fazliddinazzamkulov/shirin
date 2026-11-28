@@ -168,3 +168,47 @@ test("create: «Сыйлық қосу · 4990 ₸» opens WhatsApp to the owner 
   assert.deepEqual(real(problems), []);
   await page.close();
 });
+
+test("invitation (link mode): create, personal link with the guest's name, all screens, 2GIS and calendar", async () => {
+  const { page, problems } = await open("/invite.html");
+  await page.fill("#host", "Мадина");
+  await page.fill("#age", "25");
+  await page.fill("#date", "2027-12-19");
+  await page.fill("#time", "18:00");
+  await page.fill("#place", "Алтын Сарай");
+  await page.fill("#address", "Шымкент, Тәуке хан даңғылы, 25");
+  await page.fill("#gis", "https://2gis.kz/shymkent/firm/70000001012345678");
+  await page.fill("#dress", "Ақ және бордо");
+  await page.fill("#phone", "+7 775 901 81 00");
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  await page.fill("#guest", "Анвар");
+  const link = await page.inputValue("#guestUrl");
+  assert.match(link, /i\.html\?g=%D0%90%D0%BD%D0%B2%D0%B0%D1%80#d=/);
+
+  const g = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const gp = [];
+  g.on("pageerror", (e) => gp.push(e.message));
+  g.on("console", (m) => { if (m.type() === "error" && !/fonts\.(googleapis|gstatic)|net::ERR_/.test(m.text())) gp.push(m.text()); });
+  await g.goto(link);
+  await g.waitForSelector(".iv .s-cover.on");
+  assert.match(await g.locator(".iv .s-cover").innerText(), /Құрметті/);
+  assert.match(await g.locator(".iv .s-cover").innerText(), /Анвар!/);
+  assert.match(await g.locator(".iv .s-cover").innerText(), /25/);
+  await g.click(".iv-open");
+  await g.waitForSelector(".iv .s-date.on");
+  assert.equal(await g.locator(".iv-cal .pick").innerText(), "19");
+  const dl = g.waitForEvent("download");
+  await g.click(".js-ics");
+  assert.match((await dl).suggestedFilename(), /\.ics$/);
+  await g.click(".iv-hint");
+  await g.waitForSelector(".iv .s-place.on");
+  assert.equal(await g.getAttribute(".js-gis", "href"), "https://2gis.kz/shymkent/firm/70000001012345678");
+  await g.click(".iv-hint");
+  await g.waitForSelector(".iv .s-count.on");
+  assert.match(await g.locator(".iv-count").innerText(), /күн/);
+  assert.match(await g.getAttribute(".js-wa", "href"), /^https:\/\/wa\.me\/77759018100\?text=/);
+  assert.deepEqual(gp, []);
+  assert.deepEqual(real(problems), []);
+  await g.close(); await page.close();
+});

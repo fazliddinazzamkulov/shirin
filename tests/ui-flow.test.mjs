@@ -204,3 +204,41 @@ test("gift: after the admin marks it paid, the recipient sees «Сізге сы�
     await c.close();
   }
 });
+
+test("invite: sign in, create, guest link opens the stories, my page lists and deletes it", async () => {
+  const { c, page, problems } = await ctx();
+  await page.goto(site.url + "/invite.html");
+  await page.fill("#host", "Дана");
+  google.next = "cem";
+  await page.click("#gateLogin .js-login");
+  await page.waitForURL(/invite\.html/, { timeout: 10000 });
+  await page.waitForSelector("#gateConsent:not([hidden])");
+  assert.equal(await page.inputValue("#host"), "Дана");
+  await page.click("#consentBtn");
+  await page.waitForSelector("#submit:not([hidden])");
+  await page.fill("#date", "2027-03-14");
+  await page.fill("#time", "18:30");
+  await page.fill("#place", "«Ақ орда» залы");
+  await page.fill("#phone", "+7 701 000 00 00");
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  assert.match(await page.inputValue("#shareUrl"), /i\.html\?id=[a-z0-9]{15}$/);
+  await page.fill("#guest", "Ерлан");
+  const guestUrl = await page.inputValue("#guestUrl");
+  assert.match(guestUrl, /i\.html\?id=[a-z0-9]{15}&g=%D0%95%D1%80%D0%BB%D0%B0%D0%BD$/);
+
+  await page.goto(guestUrl);
+  await page.waitForSelector(".iv .s-cover.on");
+  assert.match(await page.locator(".s-cover").innerText(), /Ерлан!/);
+  await page.click(".iv-open");
+  await page.waitForSelector(".iv .s-date.on");
+  assert.equal(await page.locator(".iv-cal .pick").innerText(), "14");
+
+  await page.goto(site.url + "/my.html");
+  await page.waitForSelector("#invList .mg-item");
+  assert.match(await page.locator("#invList .mg-item").innerText(), /Дана[\s\S]*14 наурыз 2027[\s\S]*«Ақ орда» залы/);
+  await page.click("#invList .js-del");
+  await page.waitForSelector("#invEmpty:not([hidden])");
+  assert.deepEqual(problems, []);
+  await c.close();
+});

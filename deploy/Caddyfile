@@ -30,6 +30,13 @@ shirin.day {
 		rewrite @greeting /g.html
 		@gfiles path_regexp gfiles ^/g/(.*)$
 		rewrite @gfiles /{re.gfiles.1}
+		#    /i/<id> → i.html (шақыру), её файлы /i/assets/… → /assets/…
+		@invite path_regexp invite ^/i/[^/.]+/?$
+		header @invite X-Robots-Tag "noindex, nofollow"
+		header @invite Cache-Control "no-store"
+		rewrite @invite /i.html
+		@ifiles path_regexp ifiles ^/i/(.*)$
+		rewrite @ifiles /{re.ifiles.1}
 		rewrite /admin /admin.html
 		rewrite /admin/ /admin.html
 

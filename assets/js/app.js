@@ -156,6 +156,90 @@
     return { state:"missing" };
   }
 
+  /* ---------- Шақыру (invite.html → i.html) — серверде де дәл осындай ережелер ---------- */
+  const INVITE_LIMITS = { host:40, place:80, address:120, dress:60, message:300, gis:300, guest:40 };
+  const GIS_RE = /^https:\/\/((www|m)\.)?(2gis\.(kz|ru|com)|go\.2gis\.com)(\/[^\s"'<>]*)?$/i;
+  const runes = s => [...s].length;
+  function validDate(s){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+    return y >= 2024 && y <= 2100 && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function validateInvite(input){
+    const d = {
+      template:"classic", host: tidy(input.host), place: tidy(input.place), address: tidy(input.address), dress: tidy(input.dress),
+      message: tidy(input.message, true), gis: String(input.gis == null ? "" : input.gis).trim(),
+      date: String(input.date || "").trim(), time: String(input.time || "").trim(),
+      age: input.age === "" || input.age == null ? 0 : Number(input.age),
+      phone: String(input.phone == null ? "" : input.phone).replace(/[\s()\-]/g, "")
+    };
+    const e = {};
+    if (!d.host) e.host = "Есіміңізді жазыңыз";
+    if (!d.place) e.place = "Өтетін орнын жазыңыз";
+    for (const k of ["host", "place", "address", "dress", "message"]){
+      if (!e[k] && runes(d[k]) > INVITE_LIMITS[k]) e[k] = MSG.long(INVITE_LIMITS[k]);
+      if (!e[k] && hasLink(d[k])) e[k] = MSG.link;
+    }
+    if (!validDate(d.date)) e.date = "Күнін таңдаңыз";
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) e.time = "Уақытын таңдаңыз";
+    if (!Number.isInteger(d.age) || d.age < 0 || d.age > 120) e.age = "Жасын дұрыс жазыңыз";
+    if (d.gis && (d.gis.length > INVITE_LIMITS.gis || !GIS_RE.test(d.gis))) e.gis = "Тек 2GIS сілтемесі (https://2gis.kz/…)";
+    if (d.phone){
+      if (/^\+?7\d{10}$/.test(d.phone)) d.phone = d.phone.replace(/^\+/, "");
+      else if (/^8\d{10}$/.test(d.phone)) d.phone = "7" + d.phone.slice(1);
+      else e.phone = "Нөмірді +7 777 123 45 67 түрінде жазыңыз";
+    }
+    return { ok: !Object.keys(e).length, data: d, errors: e };
+  }
+  /* Қонақтың есімі сілтемеде (?g=…), серверде сақталмайды */
+  function guestName(raw){
+    const g = tidy(raw || "");
+    return g && runes(g) <= INVITE_LIMITS.guest && !hasLink(g) ? g : "";
+  }
+  const inviteUrl = (idOrHash, guest) => {
+    let u;
+    if (idOrHash.indexOf("#") === 0) u = new URL(`i.html${idOrHash}`, BASE);
+    else u = PROD ? new URL(`/i/${idOrHash}`, location.origin) : new URL(`i.html?id=${idOrHash}`, BASE);
+    const g = guestName(guest); if (g) u.searchParams.set("g", g);
+    return u.href;
+  };
+  const INVITE_KEYS = ["host", "age", "date", "time", "place", "address", "gis", "dress", "message", "phone"];
+  async function saveInvite(input){
+    const v = validateInvite(input);
+    if (!v.ok){ const err = new Error("invalid"); err.errors = v.errors; throw err; }
+    if (API){
+      const body = { template:"classic", website: input.website || "" }; INVITE_KEYS.forEach(k => { body[k] = v.data[k]; });
+      const r = await api("/invitations", { method:"POST", body });
+      const d = r.data || {};
+      if (r.status !== 201){ const err = new Error(d.message || "save failed"); err.status = r.status; err.code = d.message; err.errors = d.errors; throw err; }
+      return { id: d.id, url: inviteUrl(d.id), base: d.id, stored:"server" };
+    }
+    const o = { v:1 }; INVITE_KEYS.forEach(k => { o[k] = v.data[k]; });
+    const hash = `#d=${b64e(JSON.stringify(o))}`;
+    return { id:null, url: inviteUrl(hash), base: hash, stored:"link" };
+  }
+  async function loadInvite(){
+    const m = location.pathname.match(/\/i\/([a-z0-9]{10,24})\/?$/);
+    const id = (m && m[1]) || new URLSearchParams(location.search).get("id");
+    const guest = guestName(new URLSearchParams(location.search).get("g"));
+    if (id && API){
+      if (!/^[a-z0-9]{10,24}$/.test(id)) return { state:"missing" };
+      try {
+        const r = await fetch(`${API}/invitations/${id}`, { headers:{ Accept:"application/json" } });
+        if (r.status === 404) return { state:"missing" };
+        if (!r.ok) return { state:"error" };
+        const v = validateInvite(await r.json());
+        return v.ok ? { state:"ok", data: v.data, id, guest } : { state:"missing" };
+      } catch(e){ return { state:"error" }; }
+    }
+    const h = location.hash.match(/^#d=([A-Za-z0-9_-]{4,8000})$/);
+    if (h){
+      try { const v = validateInvite(JSON.parse(b64d(h[1]))); return v.ok ? { state:"ok", data: v.data, id:null, guest } : { state:"missing" }; }
+      catch(e){ return { state:"missing" }; }
+    }
+    return { state:"missing" };
+  }
+
   /* ---------- Аналитика: аты-жөн мен мәтін жіберілмейді ---------- */
   const EVENTS = ["home_view", "cta_click", "template_select", "create_start", "create_complete", "share_click", "greeting_view"];
   function sid(){
@@ -199,5 +283,5 @@
     catch(err){ b.disabled = false; toast("Google арқылы кіру әзірге қолжетімсіз. Кейінірек қайталаңыз."); }
   });
 
-  window.SHIRIN = { API, PROD, LIMITS, REDIRECT, greetingUrl, validate, saveGreeting, loadGreeting, track, toast, auth, api };
+  window.SHIRIN = { API, PROD, LIMITS, INVITE_LIMITS, REDIRECT, greetingUrl, inviteUrl, guestName, validate, validateInvite, saveInvite, loadInvite, saveGreeting, loadGreeting, track, toast, auth, api };
 })();

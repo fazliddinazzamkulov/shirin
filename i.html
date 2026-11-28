@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- shirin.day/i/<id>: салыстырмалы файлдар (/i/assets/…) серверде /assets/… болып қайта жазылады (deploy/Caddyfile) -->
+<title>Сізге шақыру келді! — Shirin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Туған күнге шақыру. Ашып көріңіз!">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="assets/fonts/ShirinNueva-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/shirin.css">
+<link rel="stylesheet" href="assets/css/invite.css">
+<style>
+.iv-state{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s4) var(--gutter);text-align:center}
+.iv-state h1{margin:0;font:italic 600 clamp(30px,6vw,42px)/1.15 var(--serif);color:#3B2A27}
+.iv-state p{margin:0 0 var(--s2);color:var(--muted);max-width:32ch}
+</style>
+</head>
+<body>
+<main class="iv-state" id="ivState" hidden>
+  <h1 id="ivStateTitle"></h1>
+  <p id="ivStateText"></p>
+  <a class="btn btn-primary" href="./">Басты бетке</a>
+</main>
+<audio id="music" preload="none" loop src="assets/music/ever-after-waltz.mp3"></audio>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/invite-view.js"></script>
+<script src="assets/js/page-invitation.js"></script>
+</body>
+</html>

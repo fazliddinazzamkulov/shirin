@@ -1,0 +1,88 @@
+/* =========================================================================
+   SHIRIN — шақыру: піл сүйегі + бордо + жіңішке алтын сызықтар
+   ========================================================================= */
+@font-face{font-family:"Shirin Nueva";src:url(../fonts/ShirinNueva-Regular.woff2) format("woff2");font-display:swap}
+
+/* Мұқаба (алдын ала көруде де қолданылады) */
+.iv-frame{position:relative;flex:1;box-sizing:border-box;width:100%;border:1px solid #D9C7A6;border-radius:4px;padding:18px 20px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#FAF7F2;color:#493A35;font-family:var(--sans)}
+.iv-frame::before{content:"";position:absolute;inset:6px;border:1px solid #EADFD6;border-radius:2px;pointer-events:none}
+.iv-bouquet{width:min(54%,190px);margin-top:-2px}
+.iv-kicker{margin:0;font:500 11.5px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#9A7B4F}
+.iv-dear{margin:4px 0 0;font:italic 500 22px/1.2 var(--serif);color:#493A35}
+.iv-guest{margin:-4px 0 0;font:400 clamp(44px,13vw,60px)/1.2 "Shirin Nueva",var(--serif);color:#842D32;overflow-wrap:anywhere}
+.iv-divider{width:min(70%,240px);margin:2px 0}
+.iv-msg{margin:6px 0 0;max-width:28ch;font:500 19px/1.45 var(--serif);color:#493A35;white-space:pre-line;overflow-wrap:anywhere}
+.iv-age{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:2px}
+.iv-age .n{font:600 46px/1 var(--serif);color:#842D32}
+.iv-age .u{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#9A7B4F}
+.iv-host{margin:auto 0 0;font:400 32px/1.2 "Shirin Nueva",var(--serif);color:#493A35;overflow-wrap:anywhere}
+
+/* Толық бет */
+body.is-iv{background:#FAF7F2;overflow:hidden}
+.iv{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;background:#FAF7F2;color:#493A35;font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+.iv-stage{position:relative;width:min(100%,480px);height:100%;overflow:hidden}
+.iv img{user-select:none;-webkit-user-drag:none;pointer-events:none}
+.iv-bars{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;z-index:6;display:flex;gap:4px;transition:opacity .4s ease}
+.iv-bars i{flex:1;height:2px;border-radius:2px;background:#EADFD6;overflow:hidden}
+.iv-bars i::after{content:"";display:block;height:100%;width:0;background:#842D32;transition:width .45s ease}
+.iv-bars i.on::after{width:100%}
+.iv[data-slide="0"] .iv-bars,.iv[data-slide="0"] .iv-music{opacity:0;pointer-events:none}
+.iv-music{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));right:14px;z-index:7;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(132,45,50,.08);color:#842D32;cursor:pointer;transition:opacity .4s ease}
+.iv-music svg{width:18px;height:18px}
+.iv-music[aria-pressed="true"]{background:#842D32;color:#FFF8F2}
+
+.iv-s{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(56px + env(safe-area-inset-top,0px)) 26px calc(74px + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.75,.25,1),visibility 0s linear .7s}
+.iv-s.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.iv-s .an{opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.75,.25,1)}
+.iv-s.on .an{opacity:1;transform:none}
+.iv-s.on .an.d1{transition-delay:.12s}.iv-s.on .an.d2{transition-delay:.3s}.iv-s.on .an.d3{transition-delay:.48s}.iv-s.on .an.d4{transition-delay:.66s}
+.iv-s > *{position:relative;z-index:4}
+.s-cover{padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.iv-cover{width:100%;height:100%;display:flex}
+.iv-cover .iv-frame{gap:10px;padding-top:12px}
+.iv-cover .iv-host{margin-top:auto}
+
+.iv-script{margin:0 0 14px;font:400 clamp(44px,12vw,54px)/1.2 "Shirin Nueva",var(--serif);color:#842D32}
+.iv-panel{width:100%;box-sizing:border-box;padding:16px 14px;border:1px solid #EADFD6;border-radius:16px;background:#FFFDF9}
+.iv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.iv-cal span{height:34px;display:grid;place-items:center;font-size:14px;color:#493A35}
+.iv-cal .wd{height:22px;font-size:11px;letter-spacing:.06em;color:#9A7B4F}
+.iv-cal .pick{border-radius:50%;background:#842D32;color:#FFF8F2;font-weight:600}
+.iv-tiles{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.iv-tile{padding:14px;border:1px solid #EADFD6;border-radius:14px;background:#FFFDF9;display:flex;flex-direction:column;gap:2px;text-align:left}
+.iv-tile .l,.iv-tile .s{font-size:12.5px;color:#76655E}
+.iv-tile .v{font:600 22px/1.25 var(--serif);color:#493A35}
+.iv .btn svg{width:18px;height:18px}
+.iv-line{width:100%;background:transparent;color:#842D32;box-shadow:inset 0 0 0 1px #D9C7A6}
+.iv-line:hover{background:#FBF4EF}
+.iv-solid{width:100%;background:#842D32;color:#FFF8F2}
+.iv-solid:hover{background:#692126}
+.iv-open{width:auto;margin-top:8px;padding:0 26px}
+
+.iv-where{display:flex;flex-direction:column;gap:4px}
+.iv-where b{font:600 24px/1.25 var(--serif);color:#493A35;overflow-wrap:anywhere}
+.iv-where span{font-size:14.5px;color:#76655E;overflow-wrap:anywhere}
+.iv-map{position:relative;display:block;width:100%;height:210px;border-radius:18px;overflow:hidden;border:1px solid #EADFD6}
+.iv-map svg{width:100%;height:100%;display:block}
+.iv-map span{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(255,253,249,.92);font-size:12px;color:#76655E}
+
+.iv-count{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.iv-count div{padding:14px 2px;border:1px solid #EADFD6;border-radius:14px;background:#FFFDF9;display:flex;flex-direction:column;align-items:center;gap:4px}
+.iv-count b{font:600 32px/1 var(--serif);color:#842D32;font-variant-numeric:tabular-nums}
+.iv-count span{font-size:11.5px;color:#76655E}
+.iv-dress{width:100%;box-sizing:border-box;padding:14px 18px;border-radius:16px;background:#F3E9E1;display:flex;flex-direction:column;gap:4px}
+.iv-dress .l{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#9A7B4F}
+.iv-dress .v{font:600 21px/1.3 var(--serif);color:#493A35;overflow-wrap:anywhere}
+.iv-glad{margin:0;font:italic 500 20px/1.4 var(--serif);color:#493A35}
+.s-count .iv-host{margin:-6px 0 12px;color:#842D32}
+.iv-acts{width:100%;display:flex;flex-direction:column;gap:10px}
+
+.iv-zone{position:absolute;top:56px;bottom:0;z-index:3;border:0;padding:0;background:none;cursor:pointer}
+.iv-zone.prev{left:0;width:30%}
+.iv-zone.next{right:0;width:70%}
+.iv[data-slide="0"] .iv-zone{display:none}
+.iv-hint{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(132,45,50,.08);font:500 14px/1 var(--sans);color:#842D32;cursor:pointer;transition:opacity .4s ease}
+.iv-hint svg{width:16px;height:16px}
+.iv[data-slide="0"] .iv-hint,.iv.is-last .iv-hint{opacity:0;pointer-events:none}
+
+@media (max-height:720px){.iv-s{gap:10px}.iv-bouquet{width:min(40%,140px)}.iv-guest{font-size:44px}.iv-map{height:160px}.iv-cal span{height:30px}}

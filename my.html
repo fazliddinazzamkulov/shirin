@@ -39,6 +39,8 @@
 .danger p{font-size:14.5px;color:var(--muted)}
 .btn-danger{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px #E7C3BF}
 .btn-danger:hover{background:#FBF1EF}
+.iv-th{display:block;aspect-ratio:9/16;border-radius:10px;outline:1px solid var(--line);background:#FAF7F2 url(assets/invite/bouquet.webp) center 30%/80% auto no-repeat}
+.my-h{margin:var(--s4) 0 0;font:600 22px/1.3 var(--serif)}
 @media (max-width:480px){.mg-item{grid-template-columns:56px minmax(0,1fr)}.mg-item .th{width:56px}}
 </style>
 </head>
@@ -78,6 +80,13 @@
     <div class="panel empty" id="myEmpty" hidden>
       <p>Әзірге құттықтау жоқ</p>
       <a class="btn btn-primary" href="create.html">Алғашқы құттықтауды жасау</a>
+    </div>
+
+    <h2 class="my-h" id="invHead" hidden>Менің шақыруларым</h2>
+    <ul class="mg-list" id="invList" hidden></ul>
+    <div class="panel empty" id="invEmpty" hidden>
+      <p>Әзірге шақыру жоқ</p>
+      <a class="btn btn-ghost" href="invite.html">Шақыру жасау</a>
     </div>
 
     <details class="danger" id="danger" hidden>

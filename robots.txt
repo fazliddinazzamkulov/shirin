@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /g/
 Disallow: /g.html
+Disallow: /i/
+Disallow: /i.html
 Disallow: /card.html
 Disallow: /api/
 Disallow: /_/
