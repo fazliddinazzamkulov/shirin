@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="assets/fonts/ShirinNueva-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/shirin.css">
 <link rel="stylesheet" href="assets/css/card.css">
 <style>
@@ -31,16 +32,20 @@
 .hero-text .display{max-width:16ch}
 .hero-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s1)}
 .hero-art{grid-column:7 / span 6;position:relative;aspect-ratio:1.18;min-width:0}
-.hero-art .glow{position:absolute;inset:6% 2% 0 8%;border-radius:50%;background:radial-gradient(closest-side,#F3E3D8 0%,rgba(243,227,216,.55) 55%,rgba(250,247,242,0) 100%)}
+.hero-art .glow{position:absolute;inset:4% 0 0 4%;border-radius:50%;background:radial-gradient(closest-side,#F3E3D8 0%,rgba(243,227,216,.6) 55%,rgba(250,247,242,0) 100%)}
 .hero-art img{position:absolute;max-width:none}
-.hero-art .spray{right:-4%;top:-4%;width:46%;transform:rotate(180deg)}
-.hero-art .env{position:absolute;left:14%;top:14%;width:78%;transform:rotate(-7deg);animation:float 7s ease-in-out infinite}
-.hero-art .env img{position:relative;width:100%}
-.hero-art .seal{position:absolute!important;left:50%;top:64%;width:22%!important;transform:translate(-50%,-50%)}
-.hero-art .flowers{left:-6%;bottom:-2%;width:70%;transform:rotate(-5deg)}
-.hero-art .pt{width:4.5%;animation:drift 9s ease-in-out infinite}
-@keyframes float{50%{transform:rotate(-6deg) translateY(-8px)}}
-@keyframes drift{50%{transform:translateY(10px) rotate(25deg)}}
+.hero-art .ribbon{right:0;top:2%;width:34%;transform:rotate(14deg);opacity:.95}
+.hero-art .env-wrap{position:absolute;left:0;top:13%;width:100%;transform:rotate(-4deg);animation:float 7s ease-in-out infinite}
+.hero-art .env{position:relative;width:100%;filter:drop-shadow(0 26px 30px rgba(73,58,53,.22))}
+.hero-art .ring{position:absolute;left:57%;top:57%;width:17%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);animation:ring 2.6s ease-out infinite}
+.hero-art .pt{top:-6%;left:var(--x);width:4.2%;opacity:0;animation:fall var(--d) linear var(--dl) infinite}
+@keyframes float{50%{transform:rotate(-3deg) translateY(-10px)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(132,45,50,.32)}100%{box-shadow:0 0 0 18px rgba(132,45,50,0)}}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.9}85%{opacity:.8}100%{opacity:0;transform:translateY(560%) translateX(30px) rotate(260deg)}}
+/* Рукописный акцент в заголовках */
+.script{display:block;white-space:nowrap;font-family:"Shirin Nueva",var(--serif);font-style:normal;font-weight:400;color:var(--burgundy);font-size:1.25em;line-height:1.2;letter-spacing:0;margin:.04em 0 .16em}
+.h2 .script{font-size:1.25em;line-height:1.3;margin-bottom:.34em}
+@media (prefers-reduced-motion:reduce){.hero-art .env-wrap,.hero-art .ring{animation:none}.hero-art .pt{display:none}}
 @media (max-width:900px){
   .hero .wrap{grid-template-columns:1fr;gap:var(--s4);padding-block:var(--s4) var(--s5)}
   .hero-text,.hero-art{grid-column:1/-1}
@@ -124,7 +129,7 @@
     <div class="wrap">
       <div class="hero-text">
         <p class="eyebrow">Ерекше құттықтау — ерекше әсер</p>
-        <h1 class="display">Туған күнге арналған ерекше құттықтау жасаңыз!</h1>
+        <h1 class="display">Туған күнге арналған <span class="script">ерекше</span> құттықтау жасаңыз!</h1>
         <p class="lead">Жақындарыңызды әдемі әрі есте қаларлық онлайн құттықтаумен қуантыңыз.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="create.html" data-cta="hero">Құттықтау жасау
@@ -132,15 +137,18 @@
           <a class="btn btn-ghost" href="#templates">Үлгілерді қарау</a>
         </div>
       </div>
-      <!-- Уақытша композиция: генерацияланған hero суреті келгенде <img class="hero-img"> қойылады -->
       <div class="hero-art" aria-hidden="true">
         <span class="glow"></span>
-        <img class="spray" src="assets/peony/corner.webp" alt="">
-        <div class="env"><img src="assets/peony/envelope.webp" alt=""><img class="seal" src="assets/peony/seal.webp" alt=""></div>
-        <img class="flowers" src="assets/peony/bottom.webp" alt="">
-        <img class="pt" src="assets/peony/petal-2.webp" alt="" style="left:6%;top:16%">
-        <img class="pt" src="assets/peony/petal-5.webp" alt="" style="right:6%;bottom:22%;animation-delay:-3s">
-        <img class="pt" src="assets/peony/petal-3.webp" alt="" style="left:46%;top:2%;animation-delay:-6s">
+        <img class="ribbon" src="assets/bordo/ribbon-2.webp" alt="">
+        <div class="env-wrap">
+          <img class="env" src="assets/bordo/envelope-peony.webp" alt="">
+          <span class="ring"></span>
+        </div>
+        <img class="pt" src="assets/bordo/petal-1.webp" alt="" style="--x:8%;--d:11s;--dl:-2s">
+        <img class="pt" src="assets/bordo/petal-4.webp" alt="" style="--x:34%;--d:13s;--dl:-7s">
+        <img class="pt" src="assets/bordo/petal-6.webp" alt="" style="--x:62%;--d:12s;--dl:-4s">
+        <img class="pt" src="assets/bordo/petal-8.webp" alt="" style="--x:86%;--d:14s;--dl:-10s">
+        <img class="pt" src="assets/bordo/petal-2.webp" alt="" style="--x:48%;--d:15s;--dl:-12s">
       </div>
     </div>
   </section>
@@ -156,7 +164,7 @@
 
   <section class="section wrap" id="templates" aria-labelledby="tplTitle">
     <div class="sec-head">
-      <div><h2 class="h2" id="tplTitle">Туған күн шаблондары</h2><p class="lead">Ұнаған үлгіні таңдап, құттықтауды өзіңізге сай өңдеңіз.</p></div>
+      <div><h2 class="h2" id="tplTitle">Туған күн <span class="script">шаблондары</span></h2><p class="lead">Ұнаған үлгіні таңдап, құттықтауды өзіңізге сай өңдеңіз.</p></div>
     </div>
     <div class="templates" id="templateGrid"></div>
   </section>
@@ -174,7 +182,7 @@
 </section>
 
   <section class="section wrap" aria-labelledby="howTitle">
-    <div class="sec-head"><div><h2 class="h2" id="howTitle">Қалай жұмыс істейді?</h2></div></div>
+    <div class="sec-head"><div><h2 class="h2" id="howTitle">Қалай жұмыс <span class="script">істейді?</span></h2></div></div>
     <ol class="steps">
       <li><span class="n">01</span><h3>Үлгіні таңдаңыз</h3><p>Алты әдемі дизайнның ішінен ұнағанын белгілеңіз.</p></li>
       <li><span class="n">02</span><h3>Құттықтауды өңдеңіз</h3><p>Алушының есімін және жылы лебізіңізді жазыңыз. Өзгерістер бірден көрінеді.</p></li>
@@ -185,7 +193,7 @@
   <section class="section wrap">
     <div class="panel final">
       <div>
-        <h2 class="h2">Жақыныңызды бүгін қуантыңыз</h2>
+        <h2 class="h2">Жақыныңызды бүгін <span class="script">қуантыңыз</span></h2>
         <p class="lead">Бірнеше минутта әдемі құттықтау дайын болады. Тіркелудің қажеті жоқ.</p>
         <a class="btn btn-primary" href="create.html" data-cta="final">Құттықтау жасау
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
