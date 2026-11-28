@@ -185,3 +185,22 @@ test("status page: sign-in and consent first; saving uploads the picture for the
   assert.deepEqual(problems, []);
   await c.close();
 });
+
+test("gift: after the admin marks it paid, the recipient sees «Сізге сыйлық бар!» (bordo and botanica)", async () => {
+  const u = await pb.login("ben");
+  for (const [tpl, root] of [["bordo", ".bd"], ["botanical", ".bt"]]) {
+    const g = await pb.req("POST", "/api/shirin/greetings", { template: tpl, recipient: "Сыйлық", message: "Тест", sender: "" }, { token: u.token });
+    await pb.req("POST", `/api/shirin/admin/greetings/${g.data.id}/gift`, { on: true }, { token: owner.token });
+    const { c, page, problems } = await ctx();
+    await page.goto(`${site.url}/g/${g.data.id}`);
+    await page.click(tpl === "bordo" ? ".bd-seal" : ".bt-seal");
+    await page.waitForSelector(`${root} .s-gift`, { state: "attached" });
+    for (let i = 0; i < 6 && !(await page.locator(`${root} .s-gift.on`).count()); i++) {
+      await page.click(tpl === "bordo" ? ".bd-hint" : ".bt-hint");
+      if (tpl === "bordo" && await page.locator(".bd .s-cake.on").count()) await page.click(".bd-blow");
+    }
+    assert.match(await page.locator(`${root} .s-gift`).innerText(), /Сізге сыйлық бар!/);
+    assert.deepEqual(problems, []);
+    await c.close();
+  }
+});

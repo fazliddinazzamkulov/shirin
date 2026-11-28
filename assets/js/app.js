@@ -145,7 +145,7 @@
         if (r.status === 404) return { state:"missing" };
         if (!r.ok) return { state:"error" };
         const d = await r.json(); const v = validate(d);
-        return v.ok ? { state:"ok", data: v.data } : { state:"missing" };
+        return v.ok ? { state:"ok", data: Object.assign({}, v.data, { gift: d.gift === true }) } : { state:"missing" };
       } catch(e){ return { state:"error" }; }
     }
     const h = location.hash.match(/^#d=([A-Za-z0-9_-]{4,6000})$/);

@@ -101,7 +101,7 @@ body.is-bordo #stage,body.is-bordo #fall{display:none}
 @keyframes boom{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--r))}}
 
 /* 5 — сыйлық */
-.s-final .gift{width:min(72%,300px);filter:drop-shadow(0 22px 28px rgba(30,4,8,.45));animation:bob 4s ease-in-out infinite}
+.s-final .gift,.s-gift .gift{width:min(72%,300px);filter:drop-shadow(0 22px 28px rgba(30,4,8,.45));animation:bob 4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .bd-sign{margin:0;font:italic 500 21px/1.3 var(--serif);color:#F3DDB0}
 .bd-acts{display:flex;flex-direction:column;gap:10px;width:min(100%,340px);margin-top:4px}
@@ -120,7 +120,7 @@ body.is-bordo #stage,body.is-bordo #fall{display:none}
 .bd-hint:hover{background:rgba(255,244,232,.22)}
 .bd-hint svg{width:16px;height:16px;animation:nudge 1.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-.bd[data-slide="0"] .bd-hint,.bd[data-slide="5"] .bd-hint{opacity:0;pointer-events:none}
+.bd[data-slide="0"] .bd-hint,.bd.is-last .bd-hint{opacity:0;pointer-events:none}
 
 @media (max-height:700px){.bd-s{gap:12px}.s-cover .env-wrap{width:min(100%,320px)}.bd-cake{width:min(54%,220px)}.s-final .gift{width:min(56%,220px)}}
 @media (prefers-reduced-motion:reduce){.bd-fall{display:none}.bd-seal img,.bd-seal::after,.bd-fl i,.s-final .gift,.bd-hint svg{animation:none}}

@@ -29,36 +29,14 @@
 .tpl-peony .p{width:6%;opacity:.9}
 
 /* ---------- 2. Бордо сыйлық ---------- */
-.tpl-burgundy{--gc-bg:radial-gradient(120% 90% at 28% 18%,#97383F 0%,#7A2830 45%,#5A1B22 100%);--gc-ink:#F8EBDD;--gc-name:#EDCF98;--gc-kicker:#E2C49B;--gc-rule:rgba(237,207,152,.6);--gc-pad:31cqw 20cqw 14cqw 11cqw}
-.tpl-burgundy .frame{position:absolute;inset:4.5cqw;border:1px solid rgba(226,196,155,.45);border-radius:calc(var(--r-card) - 6px)}
-.tpl-burgundy .rv{position:absolute;top:0;bottom:0;right:11%;width:8%;background:linear-gradient(90deg,#B8935A,#EBD3A0 35%,#C9A66B 55%,#E7CB91 80%,#A9844D)}
-.tpl-burgundy .rh{position:absolute;left:0;right:0;top:16cqw;height:8.5cqw;background:linear-gradient(180deg,#B8935A,#EBD3A0 35%,#C9A66B 55%,#E7CB91 80%,#A9844D)}
-.tpl-burgundy .bow{right:-3%;top:2.5cqw;width:42%}
 
 /* ---------- 3. Ботаника ---------- */
-.tpl-botanical{--gc-bg:linear-gradient(180deg,#FDFAF4 0%,#F6F0E4 100%);--gc-ink:#46473C;--gc-name:#4A5B44;--gc-kicker:#94784A;--gc-rule:#B69A69;--gc-pad:27cqw 15cqw 18cqw}
-.tpl-botanical .arch{position:absolute;inset:7cqw 8cqw;border:1px solid #C9B387;border-radius:45cqw 45cqw 3cqw 3cqw}
-.tpl-botanical .arch2{position:absolute;inset:9cqw 10cqw;border:1px solid rgba(201,179,135,.45);border-radius:43cqw 43cqw 2cqw 2cqw}
-.tpl-botanical .e1{left:-4%;top:12cqw;width:58%;transform:rotate(-38deg)}
-.tpl-botanical .e2{right:-6%;bottom:6%;width:58%;transform:rotate(142deg)}
-.tpl-botanical .e3{right:4%;top:6%;width:34%;transform:rotate(-150deg) scaleY(-1);opacity:.9}
 
 /* ---------- 4. Алтын мереке ---------- */
-.tpl-golden{--gc-bg:linear-gradient(180deg,#F4EEF0 0%,#F8F1EA 55%,#FBF6EF 100%);--gc-ink:#4E3D38;--gc-name:#842D32;--gc-kicker:#977A4B;--gc-rule:#B69A69;--gc-pad:50cqw 13cqw 12cqw}
-.tpl-golden .bl{left:-8%;top:-10cqw;width:60%}
-.tpl-golden .br{right:-10%;top:-16cqw;width:54%;transform:scaleX(-1)}
-.tpl-golden .conf{left:0;top:0;width:100%;height:133cqw}
 
 /* ---------- 5. Арман аңғары ---------- */
-.tpl-landscape{--gc-bg:linear-gradient(180deg,#F5E2E1 0%,#F6E5DC 38%,#EEDFE6 70%);--gc-ink:#4F3B45;--gc-name:#6A3F55;--gc-kicker:#9A6F68;--gc-rule:#C69B85;--gc-pad:16cqw 13cqw 60cqw}
-.tpl-landscape .land{left:0;bottom:0;width:100%;height:auto}
 
 /* ---------- 6. Шампань таспа ---------- */
-.tpl-champagne{--gc-bg:linear-gradient(160deg,#FCF8F1 0%,#F4EBDD 100%);--gc-ink:#4E4236;--gc-name:#842D32;--gc-kicker:#95784B;--gc-rule:#B69A69;--gc-pad:15cqw 12cqw 35cqw 24cqw}
-.tpl-champagne .frame{position:absolute;inset:4.5cqw;border:1px solid rgba(182,154,105,.45);border-radius:calc(var(--r-card) - 6px)}
-.tpl-champagne .rv{position:absolute;top:0;bottom:0;left:9%;width:7%;background:linear-gradient(90deg,#B8935A,#EBD3A0 35%,#C9A66B 55%,#E7CB91 80%,#A9844D)}
-.tpl-champagne .rh{position:absolute;left:0;right:0;bottom:20cqw;height:7.3cqw;background:linear-gradient(180deg,#B8935A,#EBD3A0 35%,#C9A66B 55%,#E7CB91 80%,#A9844D)}
-.tpl-champagne .bow{left:-10%;bottom:5cqw;width:42%}
 
 /* Генерацияланған фон суреті келгенде: декор қолмен салынбайды */
 .gcard.has-img .gc-decor > :not(.keep){display:none}
@@ -68,3 +46,9 @@
 .tpl-bordo .d1{left:-7%;bottom:-6%;width:62%}
 .tpl-bordo .d2{right:-7%;top:-7cqw;width:54%;transform:rotate(180deg)}
 .tpl-bordo .p{width:6%;opacity:.95}
+
+/* ---------- Ботаника (минимал, шалфей) ---------- */
+.tpl-botanical{--gc-bg:linear-gradient(180deg,#F6F5F0 0%,#EEF1E8 100%);--gc-ink:#3E4A3D;--gc-name:#4E6148;--gc-kicker:#6F7F67;--gc-rule:#9DAE94;--gc-pad:26cqw 14cqw 22cqw}
+.tpl-botanical .arch{position:absolute;inset:7cqw 8cqw;border:1px solid #C9D2C1;border-radius:45cqw 45cqw 3cqw 3cqw}
+.tpl-botanical .e1{left:-6%;top:-5%;width:56%}
+.tpl-botanical .e2{right:-5%;bottom:-6%;width:30%;transform:rotate(18deg)}

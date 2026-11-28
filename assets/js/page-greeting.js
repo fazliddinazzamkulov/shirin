@@ -80,10 +80,9 @@
     // ?p=1 — автордың өзі «Ашып көру» арқылы ашқаны: алушының ашқаны ретінде есептелмейді
     SHIRIN.track("greeting_view", { template: data.template, greeting: id || "", place: qs.get("p") === "1" ? "preview" : "" });
     // «Бордо пион» — сторис түрінде (assets/js/bordo.js)
-    if (data.template === "bordo" && window.SHIRIN_BORDO){
-      SHIRIN_BORDO.start(data, { onReport: $("#reportBtn").hidden ? null : () => $("#reportBtn").click() });
-      return;
-    }
+    const onReport = $("#reportBtn").hidden ? null : () => $("#reportBtn").click();
+    if (data.template === "bordo" && window.SHIRIN_BORDO){ SHIRIN_BORDO.start(data, { onReport }); return; }
+    if (data.template === "botanical" && window.SHIRIN_BOTANICA){ SHIRIN_BOTANICA.start(data, { onReport }); return; }
     renderCard($("#envCard"), data.template, data, { thumb:true });
     renderCard($("#card"), data.template, data);
     $("#intro").hidden = false; $("#openBtn").disabled = false;

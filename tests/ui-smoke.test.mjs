@@ -39,7 +39,7 @@ for (const path of ["/", "/create.html", "/privacy.html", "/terms.html"]) {
 
 test("home: template grid is rendered by the external script", async () => {
   const { page, problems } = await open("/");
-  assert.equal(await page.locator("#templateGrid .tcard").count(), 7);
+  assert.equal(await page.locator("#templateGrid .tcard").count(), 3);
   assert.equal(await page.locator("#templateGrid .tcard").first().getAttribute("data-template"), "bordo");
   assert.deepEqual(real(problems), []);
   await page.close();
@@ -125,4 +125,30 @@ test("status photo: pick a photo, switch language and design, get a ready image"
   assert.match((await dl).suggestedFilename(), /\.jpg$/);
   assert.deepEqual(real(problems), []);
   await page.close();
+});
+
+test("botanica: minimal stories greeting — seal, name and message, final screen", async () => {
+  const { page, problems } = await open("/create.html?t=botanical");
+  await page.fill("#recipient", "Айгерім");
+  await page.fill("#sender", "Әсем");
+  await page.click("#submit");
+  await page.waitForSelector("#done:not([hidden])");
+  const url = await page.inputValue("#shareUrl");
+  const g = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const gp = [];
+  g.on("pageerror", (e) => gp.push(e.message));
+  g.on("console", (m) => { if (m.type() === "error") gp.push(m.text()); });
+  await g.goto(url);
+  await g.waitForSelector(".bt .s-cover.on");
+  await g.click(".bt-seal");
+  await g.waitForSelector(".bt .s-msg.on");
+  assert.equal((await g.locator(".s-msg .bt-script").innerText()).trim(), "Айгерім");
+  assert.match(await g.locator(".s-msg").innerText(), /Әсем/);
+  assert.equal(await g.locator(".bt .s-gift").count(), 0, "no gift screen without a paid gift");
+  await g.click(".bt-hint");
+  await g.waitForSelector(".bt .s-final.on");
+  await g.waitForFunction(() => getComputedStyle(document.querySelector(".bt-hint")).opacity === "0");   // на последнем экране «Келесі» скрывается
+  assert.deepEqual(real(gp), []);
+  assert.deepEqual(real(problems), []);
+  await g.close(); await page.close();
 });

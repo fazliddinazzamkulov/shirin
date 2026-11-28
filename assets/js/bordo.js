@@ -28,7 +28,7 @@
       `<img src="${B}petal-${1 + k % 9}.webp" alt="" style="--x:${(k * 41) % 94}%;--w:${18 + (k * 7) % 14}px;--d:${9 + (k * 5) % 7}s;--dl:${-(k * 1.3).toFixed(1)}s;--dx:${(k % 2 ? 1 : -1) * (24 + (k * 13) % 40)}px">`).join("");
     root.innerHTML = `
       <div class="bd-stage">
-        <div class="bd-bars" aria-hidden="true">${"<i></i>".repeat(5)}</div>
+        <div class="bd-bars" aria-hidden="true">${"<i></i>".repeat(d.gift ? 6 : 5)}</div>
         <button class="bd-music" type="button" aria-pressed="false" aria-label="Әуен">${NOTE}</button>
 
         <section class="bd-s s-cover on" aria-label="Конверт">
@@ -75,7 +75,13 @@
           <div class="bd-confetti" aria-hidden="true"></div>
         </section>
 
-        <section class="bd-s s-final" aria-label="Сыйлық">
+        ${d.gift ? `<section class="bd-s s-gift" aria-label="Сыйлық">
+          <img class="gift an" src="${B}gift.webp" alt="">
+          <p class="bd-title an d1">Сізге сыйлық бар!</p>
+          <p class="bd-text an d2">Жақында сізбен хабарласып, сыйлықты жеткіземіз.</p>
+        </section>` : ""}
+
+        <section class="bd-s s-final" aria-label="Соңы">
           <img class="gift an" src="${B}gift.webp" alt="">
           <p class="bd-title an d1">Тағы да туған күніңмен!</p>
           <p class="bd-sign an d2" hidden></p>
@@ -119,6 +125,7 @@
       slides.forEach((s, i) => { s.classList.toggle("on", i === n); s.classList.toggle("prev", i < n); s.setAttribute("aria-hidden", String(i !== n)); });
       bars.forEach((b, i) => b.classList.toggle("on", i < n));
       cur = n; root.dataset.slide = String(n);
+      root.classList.toggle("is-last", n === slides.length - 1);
       $(".bd-stage").scrollTop = 0;
       const focusable = slides[n].querySelector("button, a");
       if (focusable && n > 0) focusable.focus({ preventScroll:true });
