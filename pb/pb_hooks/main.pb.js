@@ -69,6 +69,7 @@ routerAdd("GET", "/api/shirin/greetings/{id}", (e) => {
     recipient: rec.getString("recipient"),
     message: rec.getString("message"),
     sender: rec.getString("sender"),
+    gift: rec.getBool("gift"),
   });
 });
 
@@ -186,6 +187,8 @@ routerAdd("GET", "/api/shirin/admin/overview", (e) => {
     reports_new: $app.countRecords("reports", $dbx.hashExp({ status: "new" })),
     blocked: $app.countRecords("users", $dbx.hashExp({ blocked: true })),
     status_images: $app.countRecords("status_images"),
+    invitations: $app.countRecords("invitations"),
+    gifts: $app.countRecords("greetings", $dbx.hashExp({ gift: true })),
   };
   out.paused = lib.site().paused;
   return e.json(200, out);
@@ -224,9 +227,16 @@ routerAdd("POST", "/api/shirin/admin/greetings/{id}/{action}", (e) => {
   const lib = require(`${__hooks}/shirin.js`);
   const admin = lib.requireAdmin(e);
   const action = e.request.pathValue("action");
-  if (action !== "hide" && action !== "unhide") return e.json(404, { message: "not found" });
+  if (action !== "hide" && action !== "unhide" && action !== "gift") return e.json(404, { message: "not found" });
   let g;
   try { g = $app.findRecordById("greetings", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
+  if (action === "gift") {
+    const on = (e.requestInfo().body || {}).on === true;
+    g.set("gift", on);
+    $app.save(g);
+    lib.log(admin, "greeting.gift", g.id, on ? "оплачен" : "снят");
+    return e.json(200, { ok: true, gift: on });
+  }
   g.set("hidden", action === "hide");
   $app.save(g);
   lib.log(admin, "greeting." + action, g.id, g.getString("recipient"));
@@ -428,5 +438,95 @@ routerAdd("DELETE", "/api/shirin/admin/status/{id}", (e) => {
   try { rec = $app.findRecordById("status_images", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
   $app.delete(rec);
   lib.log(admin, "status.delete", rec.id, "");
+  return e.json(200, { ok: true });
+});
+
+
+/* ======================= Шақырулар ======================= */
+
+routerAdd("POST", "/api/shirin/invitations", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const u = e.auth;
+  const body = e.requestInfo().body || {};
+  if (u.getBool("blocked")) return e.json(403, { message: "blocked" });
+  if (!u.getString("consent_at")) return e.json(403, { message: "consent" });
+  if (lib.site().paused) return e.json(403, { message: "paused" });
+  if (String(body.website || "").trim() !== "") return e.json(201, { id: lib.fakeId() });
+  const v = lib.validateInvite(body);
+  if (!v.ok) return e.json(400, { message: "invalid", errors: v.errors });
+  const today = $app.countRecords("invitations", $dbx.hashExp({ author: u.id }), $dbx.exp("created >= {:since}", { since: lib.nowMinus(864e5) }));
+  if (today >= 30) return e.json(429, { message: "daily_limit" });
+  const rec = new Record($app.findCollectionByNameOrId("invitations"));
+  rec.set("author", u.id);
+  for (const k of ["template", "host", "age", "date", "time", "place", "address", "gis", "dress", "message", "phone"]) rec.set(k, v.data[k]);
+  rec.set("hidden", false);
+  $app.save(rec);
+  return e.json(201, { id: rec.id });
+}, $apis.requireAuth("users"));
+
+routerAdd("GET", "/api/shirin/invitations/{id}", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const id = e.request.pathValue("id");
+  if (!lib.ID_RE.test(id)) return e.json(404, { message: "not found" });
+  let r;
+  try { r = $app.findRecordById("invitations", id); } catch (_) { return e.json(404, { message: "not found" }); }
+  if (r.getBool("hidden")) return e.json(404, { message: "not found" });
+  try { if ($app.findRecordById("users", r.getString("author")).getBool("blocked")) return e.json(404, { message: "not found" }); }
+  catch (_) { return e.json(404, { message: "not found" }); }
+  e.response.header().set("Cache-Control", "private, no-store");
+  e.response.header().set("X-Robots-Tag", "noindex, nofollow");
+  return e.json(200, require(`${__hooks}/shirin.js`).inviteOut(r, false));
+});
+
+routerAdd("GET", "/api/shirin/my/invitations", (e) => {
+  const items = $app.findRecordsByFilter("invitations", "author = {:a}", "-created", 500, 0, { a: e.auth.id }).map((r) => ({
+    id: r.id, host: r.getString("host"), date: r.getString("date"), place: r.getString("place"), created: r.getString("created"), hidden: r.getBool("hidden"),
+  }));
+  return e.json(200, { items });
+}, $apis.requireAuth("users"));
+
+routerAdd("DELETE", "/api/shirin/my/invitations/{id}", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const id = e.request.pathValue("id");
+  if (!lib.ID_RE.test(id)) return e.json(404, { message: "not found" });
+  let r;
+  try { r = $app.findRecordById("invitations", id); } catch (_) { return e.json(404, { message: "not found" }); }
+  if (r.getString("author") !== e.auth.id) return e.json(404, { message: "not found" });
+  $app.delete(r);
+  return e.noContent(204);
+}, $apis.requireAuth("users"));
+
+routerAdd("GET", "/api/shirin/admin/invitations", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  lib.requireAdmin(e);
+  const q = e.requestInfo().query;
+  const where = [], params = {};
+  const text = String(q.q || "").trim().slice(0, 100);
+  if (text) { params.q = lib.likeArg(text); where.push("(t.host LIKE {:q} ESCAPE '\\' OR t.place LIKE {:q} ESCAPE '\\' OR t.address LIKE {:q} ESCAPE '\\' OR u.email LIKE {:q} ESCAPE '\\')"); }
+  const p = lib.paged("FROM invitations t LEFT JOIN users u ON u.id = t.author" + (where.length ? " WHERE " + where.join(" AND ") : ""), params, lib.pageArg(q));
+  return e.json(200, { items: lib.findByIds("invitations", p.ids).map((r) => lib.inviteOut(r, true)), page: p.page, totalPages: p.totalPages, totalItems: p.totalItems });
+});
+
+routerAdd("POST", "/api/shirin/admin/invitations/{id}/{action}", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const admin = lib.requireAdmin(e);
+  const action = e.request.pathValue("action");
+  if (action !== "hide" && action !== "unhide") return e.json(404, { message: "not found" });
+  let r;
+  try { r = $app.findRecordById("invitations", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
+  r.set("hidden", action === "hide");
+  $app.save(r);
+  lib.log(admin, "invitation." + action, r.id, r.getString("host"));
+  return e.json(200, { ok: true });
+});
+
+routerAdd("DELETE", "/api/shirin/admin/invitations/{id}", (e) => {
+  const lib = require(`${__hooks}/shirin.js`);
+  const admin = lib.requireAdmin(e);
+  let r;
+  try { r = $app.findRecordById("invitations", e.request.pathValue("id")); } catch (_) { return e.json(404, { message: "not found" }); }
+  const note = r.getString("host");
+  $app.delete(r);
+  lib.log(admin, "invitation.delete", r.id, note);
   return e.json(200, { ok: true });
 });

@@ -2,7 +2,7 @@
   SHIRIN — сервер көмекшілері (require() арқылы жүктеледі).
   Тексеру ережелері assets/js/app.js ішіндегімен бірдей болуы керек.
 */
-const TEMPLATES = ["bordo", "peony", "burgundy", "botanical", "golden", "landscape", "champagne"];
+const TEMPLATES = ["bordo", "peony", "botanical"];
 const EVENTS = ["home_view", "cta_click", "template_select", "create_start", "create_complete", "share_click", "greeting_view"];
 const LIMITS = { recipient: 40, message: 400, sender: 40 };
 
@@ -37,6 +37,46 @@ function validate(input) {
   if (!d.message) e.message = MSG.message; else if (runes(d.message) > LIMITS.message) e.message = MSG.long(LIMITS.message);
   if (runes(d.sender) > LIMITS.sender) e.sender = MSG.long(LIMITS.sender);
   for (const k of ["recipient", "message", "sender"]) if (!e[k] && hasLink(d[k])) e[k] = MSG.link;
+  return { ok: Object.keys(e).length === 0, data: d, errors: e };
+}
+
+/* ---------- Шақыру ---------- */
+const INVITE_LIMITS = { host: 40, place: 80, address: 120, dress: 60, message: 300, gis: 300 };
+const GIS_RE = /^https:\/\/((www|m)\.)?(2gis\.(kz|ru|com)|go\.2gis\.com)(\/[^\s"'<>]*)?$/i;
+
+function validDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return y >= 2024 && y <= 2100 && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function validateInvite(input) {
+  const d = {
+    template: input.template === "classic" ? "classic" : "",
+    host: tidy(input.host), place: tidy(input.place), address: tidy(input.address), dress: tidy(input.dress),
+    message: tidy(input.message, true), gis: String(input.gis == null ? "" : input.gis).trim(),
+    date: String(input.date || "").trim(), time: String(input.time || "").trim(),
+    age: input.age === "" || input.age == null ? 0 : Number(input.age),
+    phone: String(input.phone == null ? "" : input.phone).replace(/[\s()\-]/g, ""),
+  };
+  const e = {};
+  if (!d.template) e.template = "invalid";
+  if (!d.host) e.host = "Есіміңізді жазыңыз";
+  if (!d.place) e.place = "Өтетін орнын жазыңыз";
+  for (const k of ["host", "place", "address", "dress", "message"]) {
+    if (!e[k] && runes(d[k]) > INVITE_LIMITS[k]) e[k] = MSG.long(INVITE_LIMITS[k]);
+    if (!e[k] && hasLink(d[k])) e[k] = MSG.link;
+  }
+  if (!validDate(d.date)) e.date = "Күнін таңдаңыз";
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) e.time = "Уақытын таңдаңыз";
+  if (!Number.isInteger(d.age) || d.age < 0 || d.age > 120) e.age = "invalid";
+  if (d.gis && (d.gis.length > INVITE_LIMITS.gis || !GIS_RE.test(d.gis))) e.gis = "Тек 2GIS сілтемесі";
+  if (d.phone) {
+    if (/^\+?7\d{10}$/.test(d.phone)) d.phone = d.phone.replace(/^\+/, "");
+    else if (/^8\d{10}$/.test(d.phone)) d.phone = "7" + d.phone.slice(1);
+    else e.phone = "Нөмірді +7 777 123 45 67 түрінде жазыңыз";
+  }
   return { ok: Object.keys(e).length === 0, data: d, errors: e };
 }
 
@@ -216,7 +256,7 @@ function greetingOut(g) {
   }
   return {
     id: g.id, template: g.getString("template"), recipient: g.getString("recipient"), message: g.getString("message"),
-    sender: g.getString("sender"), hidden: g.getBool("hidden"), created: g.getString("created"), author,
+    sender: g.getString("sender"), hidden: g.getBool("hidden"), gift: g.getBool("gift"), created: g.getString("created"), author,
     reports: $app.countRecords("reports", $dbx.hashExp({ greeting: g.id })),
     reportsNew: $app.countRecords("reports", $dbx.hashExp({ greeting: g.id, status: "new" })),
   };
@@ -229,10 +269,23 @@ function paged(sqlFrom, params, page) {
   return { ids, page, totalItems: total, totalPages: Math.max(1, Math.ceil(total / PER_PAGE)) };
 }
 
+function inviteOut(r, withAuthor) {
+  const o = {
+    id: r.id, template: r.getString("template"), host: r.getString("host"), age: r.getInt("age"),
+    date: r.getString("date"), time: r.getString("time"), place: r.getString("place"), address: r.getString("address"),
+    gis: r.getString("gis"), dress: r.getString("dress"), message: r.getString("message"), phone: r.getString("phone"),
+  };
+  if (withAuthor) {
+    o.hidden = r.getBool("hidden"); o.created = r.getString("created"); o.author = null;
+    try { const a = $app.findRecordById("users", r.getString("author")); o.author = { id: a.id, name: a.getString("name"), email: a.email(), blocked: a.getBool("blocked") }; } catch (_) {}
+  }
+  return o;
+}
+
 const nowMinus = (ms) => new Date(Date.now() - ms).toISOString().replace("T", " ");
 
 module.exports = {
-  validate, cleanEvent, fakeId, stats, TEMPLATES, LIMITS,
+  validate, validateInvite, cleanEvent, fakeId, stats, TEMPLATES, LIMITS,
   adminEmails, isAdmin, requireAdmin, log, site, setSite, syncGoogle, statusDays, cleanupStatus,
-  ID_RE, pageArg, likeArg, sqlRows, findByIds, userOut, greetingOut, paged, nowMinus,
+  ID_RE, pageArg, likeArg, sqlRows, findByIds, userOut, greetingOut, inviteOut, paged, nowMinus,
 };

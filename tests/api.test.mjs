@@ -404,6 +404,83 @@ test("me: an admin with log entries can delete their account; log keeps the entr
   assert.equal(entry.admin, null);
 });
 
+/* ---------------- Шаблоны, подарок ---------------- */
+
+test("templates: only bordo, peony and botanical are accepted now", async () => {
+  for (const t of ["bordo", "peony", "botanical"]) assert.equal((await create(alice, { template: t })).status, 201, t);
+  for (const t of ["golden", "landscape", "burgundy", "champagne"]) assert.equal((await create(alice, { template: t })).status, 400, t);
+});
+
+test("gift: admin marks a greeting as paid; the public greeting says gift:true; logged; non-admin 404", async () => {
+  const g = await create(bob, { recipient: "Сыйлық" });
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${g.data.id}`)).data.gift, false);
+  assert.equal((await pb.req("POST", `/api/shirin/admin/greetings/${g.data.id}/gift`, { on: true }, { token: alice.token })).status, 404);
+  const on = await pb.req("POST", `/api/shirin/admin/greetings/${g.data.id}/gift`, { on: true }, { token: owner.token });
+  assert.equal(on.status, 200);
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${g.data.id}`)).data.gift, true);
+  assert.equal((await pb.req("GET", `/api/shirin/admin/greetings/${g.data.id}`, undefined, { token: owner.token })).data.gift, true);
+  await pb.req("POST", `/api/shirin/admin/greetings/${g.data.id}/gift`, { on: false }, { token: owner.token });
+  assert.equal((await pb.req("GET", `/api/shirin/greetings/${g.data.id}`)).data.gift, false);
+  const log = await pb.req("GET", "/api/shirin/admin/log", undefined, { token: owner.token });
+  assert.ok(log.data.items.some((x) => x.action === "greeting.gift" && x.target === g.data.id));
+});
+
+/* ---------------- Приглашения ---------------- */
+
+const invite = (over = {}) => ({ template: "classic", host: "Мадина", age: 25, date: "2026-12-19", time: "18:00", place: "«Алтын Сарай» мейрамханасы",
+  address: "Шымкент, Тәуке хан даңғылы, 25", gis: "https://2gis.kz/shymkent/firm/70000001012345678", dress: "Ақ және бордо", message: "Сізді туған күніме арналған кешке шақырамын", phone: "+7 (775) 901-81-00", website: "", ...over });
+const createInvite = (u, over) => pb.req("POST", "/api/shirin/invitations", invite(over), { token: u && u.token });
+
+test("invitations: sign-in and consent required", async () => {
+  assert.equal((await createInvite(null)).status, 401);
+  const u = await pb.login("frank2", { consent: false }).catch(() => null);
+  if (u) assert.equal((await createInvite(u)).status, 403);
+});
+
+test("invitations: created and opened publicly; phone normalised; author not exposed", async () => {
+  const r = await createInvite(alice);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const g = await pb.req("GET", `/api/shirin/invitations/${r.data.id}`);
+  assert.equal(g.status, 200);
+  assert.equal(g.data.host, "Мадина");
+  assert.equal(g.data.date, "2026-12-19");
+  assert.equal(g.data.time, "18:00");
+  assert.equal(g.data.age, 25);
+  assert.equal(g.data.phone, "77759018100");
+  assert.equal(g.data.gis, "https://2gis.kz/shymkent/firm/70000001012345678");
+  assert.equal(g.data.author, undefined);
+});
+
+test("invitations: validation — dates, times, 2GIS-only map links, phone, links in text", async () => {
+  const bad = [
+    { date: "19.12.2026" }, { date: "2026-02-30" }, { time: "25:00" }, { host: "" }, { place: "" },
+    { gis: "https://evil.com/x" }, { gis: "http://2gis.kz/x" }, { gis: "https://2gis.kz.evil.com/x" }, { gis: "javascript:alert(1)" },
+    { phone: "12345" }, { age: 300 }, { message: "кіріңіз www.spam.kz" }, { template: "golden" },
+  ];
+  for (const b of bad) assert.equal((await createInvite(alice, b)).status, 400, JSON.stringify(b));
+  for (const ok of [{ gis: "" }, { gis: "https://go.2gis.com/abc123" }, { phone: "" }, { age: 0 }, { dress: "" }, { address: "" }]) {
+    assert.equal((await createInvite(alice, ok)).status, 201, JSON.stringify(ok));
+  }
+});
+
+test("invitations: my list, delete own only; admin hides and deletes", async () => {
+  const a = await createInvite(alice, { host: "Әлия" });
+  const b = await createInvite(bob, { host: "Бекзат" });
+  const mine = await pb.req("GET", "/api/shirin/my/invitations", undefined, { token: alice.token });
+  assert.ok(mine.data.items.some((x) => x.id === a.data.id));
+  assert.ok(!mine.data.items.some((x) => x.id === b.data.id));
+  assert.equal((await pb.req("DELETE", `/api/shirin/my/invitations/${b.data.id}`, undefined, { token: alice.token })).status, 404);
+  assert.equal((await pb.req("GET", "/api/shirin/admin/invitations", undefined, { token: alice.token })).status, 404);
+  const list = await pb.req("GET", "/api/shirin/admin/invitations", undefined, { token: owner.token });
+  const item = list.data.items.find((x) => x.id === b.data.id);
+  assert.equal(item.author.email, "bob@example.com");
+  assert.equal((await pb.req("POST", `/api/shirin/admin/invitations/${b.data.id}/hide`, {}, { token: owner.token })).status, 200);
+  assert.equal((await pb.req("GET", `/api/shirin/invitations/${b.data.id}`)).status, 404);
+  assert.equal((await pb.req("DELETE", `/api/shirin/admin/invitations/${b.data.id}`, undefined, { token: owner.token })).status, 200);
+  assert.equal((await pb.req("DELETE", `/api/shirin/my/invitations/${a.data.id}`, undefined, { token: alice.token })).status, 204);
+  assert.equal((await pb.req("GET", `/api/shirin/invitations/${a.data.id}`)).status, 404);
+});
+
 /* ---------------- Картинки для статуса ---------------- */
 const FIX = new URL("./fixtures/", import.meta.url);
 async function upload(token, file = "status.jpg", type = "image/jpeg", fields = { lang: "kk", design: "full" }) {
