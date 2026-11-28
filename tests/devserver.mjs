@@ -39,7 +39,8 @@ export function startSite({ pbUrl, port = 0 } = {}) {
     if (path.startsWith("/api/") || path.startsWith("/_/")) {
       if (!pbUrl || !API_ALLOW.some((r) => r.test(path))) { res.writeHead(404, common); return res.end("not found"); }
       const chunks = []; for await (const c of req) chunks.push(c);
-      const headers = { ...req.headers, "x-forwarded-for": "127.0.0.1" }; delete headers.host;
+      // как Caddy: адрес клиента; тесты могут задать свой через x-test-ip (лимиты PocketBase считаются по IP)
+      const headers = { ...req.headers, "x-forwarded-for": req.headers["x-test-ip"] || "127.0.0.1" }; delete headers.host; delete headers["x-test-ip"];
       const r = await fetch(pbUrl + path + url.search, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
       const out = { ...common, "Content-Type": r.headers.get("content-type") || "application/json" };
       res.writeHead(r.status, out);

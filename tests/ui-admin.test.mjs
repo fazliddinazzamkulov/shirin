@@ -37,7 +37,7 @@ before(async () => {
 after(async () => { await browser?.close(); await site?.stop(); await pb?.destroy(); await google?.stop(); });
 
 async function open({ as, width = 1280, height = 860 } = {}) {
-  const c = await browser.newContext({ viewport: { width, height } });
+  const c = await browser.newContext({ viewport: { width, height }, extraHTTPHeaders: { "x-test-ip": pb.newIp() } });
   const page = await c.newPage();
   const problems = [];
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
@@ -202,18 +202,6 @@ test("admin: phone width — bottom tabs, no horizontal scroll, every section fi
   await c.close();
 });
 
-test("admin: removed from the server list → next action shows «Бет табылмады»", async () => {
-  const { c, page } = await open({ as: "owner" });
-  await page.waitForSelector("#app:not([hidden])");
-  await pb.stop();
-  await pb.start({ ...ENV, SHIRIN_ADMIN_EMAILS: "someone-else@example.com" });
-  site.setPb(pb.url);
-  await page.click('.adm-nav [href="#users"]');
-  await page.waitForSelector("#adminDenied:not([hidden])");
-  assert.equal(await page.locator("#app").isVisible(), false);
-  await c.close();
-});
-
 test("admin: invitations — find, hide, show again, delete", async () => {
   const { c, page, problems } = await open({ as: "owner" });
   const pubI = async () => (await pb.req("GET", `/api/shirin/invitations/${invId}`)).status;
@@ -237,5 +225,17 @@ test("admin: invitations — find, hide, show again, delete", async () => {
   await page.click('.adm-nav a[data-sec="log"]');
   await page.waitForFunction(() => /Удалил приглашение/.test(document.querySelector("#lList")?.innerText || ""));
   assert.deepEqual(problems, []);
+  await c.close();
+});
+
+test("admin: removed from the server list → next action shows «Бет табылмады»", async () => {
+  const { c, page } = await open({ as: "owner" });
+  await page.waitForSelector("#app:not([hidden])");
+  await pb.stop();
+  await pb.start({ ...ENV, SHIRIN_ADMIN_EMAILS: "someone-else@example.com" });
+  site.setPb(pb.url);
+  await page.click('.adm-nav [href="#users"]');
+  await page.waitForSelector("#adminDenied:not([hidden])");
+  assert.equal(await page.locator("#app").isVisible(), false);
   await c.close();
 });

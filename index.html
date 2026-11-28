@@ -77,6 +77,13 @@
 .st-promo .eyebrow{color:#E6C78F}.st-promo .h2{color:#FFF4E8}.st-promo .lead{color:rgba(255,244,232,.85)}
 .st-promo .btn-primary{background:#FFF4E8;color:#6E1F26}
 .st-promo-art{margin:0;display:flex;flex-direction:column;align-items:center;font:400 clamp(54px,7vw,92px)/1.05 "Shirin Nueva",var(--serif);color:#fff;text-shadow:0 6px 24px rgba(20,4,6,.35)}
+.iv-promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:var(--s4);align-items:center;padding:var(--s5);background:#FAF7F2;border:1px solid #D9C7A6;box-shadow:inset 0 0 0 6px #FAF7F2,inset 0 0 0 7px #EADFD6}
+.iv-promo-art{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.iv-promo-art img{width:min(70%,240px);height:auto}
+.iv-promo-art span{font:400 clamp(46px,6vw,72px)/1.1 "Shirin Nueva",var(--serif);color:#842D32}
+.iv-promo ul{margin:var(--s2) 0 0;padding:0;list-style:none;display:grid;gap:6px;color:var(--muted)}
+.iv-promo li::before{content:"";display:inline-block;width:6px;height:6px;margin-right:10px;border-radius:50%;background:#B8945A;vertical-align:middle}
+@media (max-width:760px){.iv-promo{grid-template-columns:1fr;padding:var(--s4) var(--s3)}}
 @media (max-width:760px){.st-promo{grid-template-columns:1fr;padding:var(--s4) var(--s3)}.st-promo-art{order:-1}}
 .new-badge{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--burgundy);color:#FFF8F2;font:600 11.5px/1.5 var(--sans);font-style:normal;letter-spacing:.04em;vertical-align:middle}
 
@@ -117,6 +124,7 @@
     <nav class="nav" aria-label="Негізгі мәзір">
       <a href="./" aria-current="page">Басты бет</a>
       <a href="#templates">Туған күн</a>
+      <a href="invite.html">Шақыру</a>
       <a href="status.html">Статусқа сурет</a>
     </nav>
     <a class="hdr-link" href="my.html" data-auth-link hidden aria-label="Кабинет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Кабинет</span></a>
@@ -178,6 +186,23 @@
       <a class="btn btn-primary" href="status.html" style="margin-top:var(--s3)">Сурет жасау</a>
     </div>
     <p class="st-promo-art" aria-hidden="true"><span>Туған</span><span>күніңмен!</span></p>
+  </div>
+</section>
+
+<section class="wrap st-promo-wrap" aria-labelledby="ivPromo">
+  <div class="panel iv-promo">
+    <p class="iv-promo-art" aria-hidden="true"><img src="assets/invite/bouquet.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><span>Шақыру</span></p>
+    <div>
+      <p class="eyebrow">Жаңа</p>
+      <h2 class="h2" id="ivPromo" style="margin-top:var(--s1)">Туған күнге шақыру</h2>
+      <p class="lead" style="margin-top:var(--s2)">Қонақтарыңызға әдемі онлайн шақыру жіберіңіз — әрқайсысына өз есімімен.</p>
+      <ul>
+        <li>Күні, уақыты және күнтізбеге қосу</li>
+        <li>2GIS картасы — бір түймемен жол табу</li>
+        <li>Кешке дейін кері санақ және дресс-код</li>
+      </ul>
+      <a class="btn btn-primary" href="invite.html" style="margin-top:var(--s3)">Шақыру жасау</a>
+    </div>
   </div>
 </section>
 

@@ -14,6 +14,7 @@ const PROFILES = {
   aru:   { sub: "g-aru",   name: "Аружан", email: "aru@example.com",  email_verified: true },
   ben:   { sub: "g-ben",   name: "Бекзат", email: "ben@example.com",  email_verified: true },
   cem:   { sub: "g-cem",   name: "Жәмила", email: "cem@example.com",  email_verified: true },
+  dan:   { sub: "g-dan",   name: "Дана",   email: "dan@example.com",  email_verified: true },
 };
 const IG_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0.0";
 
@@ -31,7 +32,7 @@ before(async () => {
 after(async () => { await browser?.close(); await site?.stop(); await pb?.destroy(); await google?.stop(); });
 
 async function ctx(opts = {}) {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { "x-test-ip": pb.newIp() }, ...opts });
   const page = await c.newPage();
   const problems = [];
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
@@ -209,7 +210,7 @@ test("invite: sign in, create, guest link opens the stories, my page lists and d
   const { c, page, problems } = await ctx();
   await page.goto(site.url + "/invite.html");
   await page.fill("#host", "Дана");
-  google.next = "cem";
+  google.next = "dan";
   await page.click("#gateLogin .js-login");
   await page.waitForURL(/invite\.html/, { timeout: 10000 });
   await page.waitForSelector("#gateConsent:not([hidden])");
